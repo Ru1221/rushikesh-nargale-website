@@ -25,7 +25,7 @@ OUT = SITE / "public" / "gallery"
 L = 7.0          # depth of one room
 HALF = 5.0       # half width of the gallery
 H = 3.9          # ceiling height
-STEPS = 16       # frames between two stops
+STEPS = 32       # frames between two stops
 LENS = 21.0
 
 ZONES = [

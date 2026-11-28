@@ -61,13 +61,14 @@ export default function GalleryWalk({ hero, stops, steps, version, frames }: { h
     const cache = new Map<string, HTMLImageElement>();
     const look = { x: 0, y: 0, tx: 0, ty: 0 };
     let raf = 0, dead = false, shown = -1, wanted = 0;
+    let painted = ""; // what the canvas currently shows, to avoid repainting the same thing
 
     const image = (src: string) => {
       let img = cache.get(src);
       if (!img) {
         img = new Image();
         img.decoding = "async";
-        img.onload = () => { shown = -1; kick(); };
+        img.onload = () => { img!.decode().catch(() => {}).then(() => { painted = ""; kick(); }); };
         img.src = src;
         cache.set(src, img);
       }
@@ -135,42 +136,47 @@ export default function GalleryWalk({ hero, stops, steps, version, frames }: { h
     const draw = () => {
       raf = 0;
       if (dead) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const W = Math.min(Math.round(box.clientWidth * dpr), 2560), H = Math.round((W * box.clientHeight) / Math.max(1, box.clientWidth));
-      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; shown = -1; }
+      // while moving, a smaller canvas keeps every step quick; standing still gets full detail
+      const moving = Math.abs(target() / steps - Math.round(target() / steps)) > 0.02;
+      const dpr = Math.min(window.devicePixelRatio || 1, moving ? 1 : 2);
+      const W = Math.min(Math.round(box.clientWidth * dpr), moving ? 1600 : 2560), H = Math.round((W * box.clientHeight) / Math.max(1, box.clientWidth));
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; painted = ""; }
       wanted = target();
       // glide towards the scroll position so wheel steps feel like walking
-      const current = shown < 0 ? wanted : shown + (wanted - shown) * 0.22;
+      const current = shown < 0 || heading.current !== null ? wanted : shown + (wanted - shown) * 0.28;
       const frame = Math.abs(wanted - current) < 0.04 ? wanted : current;
       preload(frame);
-      const a = Math.floor(frame), mix = frame - a;
+      const a = Math.round(frame); // the frames are close together, so one at a time is both sharpest and quickest
       const exact = cache.get(frameSrc(a));
       const room0 = Math.min(Math.floor(frame / steps), last - 1);
       const from = cache.get(stopSrc(room0, small)), to = cache.get(stopSrc(room0 + 1, small));
-      const first = nearest(a);
+      const shownExact = !!(exact && ready(exact));
+      const dissolve = !shownExact && !!(from && ready(from) && to && ready(to)) && !frames;
+      const img = shownExact ? exact! : dissolve ? null : nearest(a);
+      const key = [dissolve ? frame.toFixed(3) : img?.src, cv.width, cv.height].join();
       let complete = false;
-      if (!(exact && ready(exact)) && from && ready(from) && to && ready(to)) {
-        // walking frames not here: dissolve from one room picture into the next, stepping forward
+      if (key === painted) {
+        complete = true;
+      } else if (dissolve) {
+        // walking frames not published: dissolve from one room picture into the next, stepping forward
         const u = clamp(frame / steps - room0);
-        const zoom = (img: HTMLImageElement, alpha: number, scale: number) => {
+        const zoom = (pic: HTMLImageElement, alpha: number, scale: number) => {
           ctx.save();
           ctx.translate(cv.width / 2, cv.height / 2);
           ctx.scale(scale, scale);
           ctx.translate(-cv.width / 2, -cv.height / 2);
-          paint(img, alpha);
+          paint(pic, alpha);
           ctx.restore();
         };
-        zoom(from, 1, 1 + 0.22 * u);
-        zoom(to, clamp((u - 0.2) / 0.6), 1.12 - 0.12 * u);
+        zoom(from!, 1, 1 + 0.22 * u);
+        zoom(to!, clamp((u - 0.2) / 0.6), 1.12 - 0.12 * u);
         ctx.globalAlpha = 1;
         complete = true;
-      } else if (first) {
-        paint(first, 1);
-        const second = mix > 0.01 ? cache.get(frameSrc(a + 1)) : undefined;
-        if (second && ready(second)) paint(second, mix);
-        ctx.globalAlpha = 1;
+      } else if (img) {
+        paint(img, 1);
         complete = true;
       }
+      if (complete) painted = key;
       shown = complete ? frame : -1;
       place(frame);
 
