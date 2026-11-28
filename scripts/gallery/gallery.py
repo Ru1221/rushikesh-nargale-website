@@ -198,6 +198,7 @@ def spot(loc, target, power, angle=58, blend=0.7, colour="#ffc88f"):
 
 # ---------------------------------------------------------------- downloaded models
 LIB = {}
+WIDTHS = {}
 
 
 def library(asset):
@@ -289,6 +290,7 @@ def screens(i, zone):
         hgt = w * ratio
         box(x - w / 2 - 0.035, y - 0.07, z - hgt / 2 - 0.035, x + w / 2 + 0.035, y - 0.002, z + hgt / 2 + 0.035, "black")
         picture(slug, SITE / "public" / "office" / "screens" / f"{clip}.webp", (x, y - 0.073, z), w, hgt, 0.85)
+        WIDTHS[slug] = (w, hgt)
         out.append((slug, clip, Vector((x, y - 0.073, z))))
     return out
 
@@ -466,7 +468,9 @@ def main():
             spots = []
             for slug, clip, p in marks[i]:
                 x, y = project(sc, cam, p)
-                spots.append({"slug": slug, "clip": clip, "x": x, "y": y})
+                w, h = WIDTHS[slug]
+                quad = [list(project(sc, cam, p + Vector((dx * w / 2, 0, dz * h / 2)))) for dx, dz in ((-1, 1), (1, 1), (1, -1), (-1, -1))]
+                spots.append({"slug": slug, "clip": clip, "x": x, "y": y, "quad": quad})
             dx, dy = project(sc, cam, Vector((side(i) * 3.65, L * i + L, 1.35)))
             info.append({"key": zone["key"], "spots": spots, "door": {"x": dx, "y": dy}})
             if (mode == "preview" or not (OUT / f"stop-{i}.webp").exists()) and (len(args) == 1 or zone["key"] in args[1:]):

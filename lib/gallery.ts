@@ -3,7 +3,7 @@ import type { Item } from "./types";
 import data from "./gallery.json";
 
 /** Bump after rendering new pictures so browsers do not keep the old ones. */
-export const GALLERY_VERSION = 2;
+export const GALLERY_VERSION = 4;
 export const GALLERY_STEPS: number = data.steps;
 /** True once the walking frames (public/gallery/walk-*.webp) are published; until then rooms dissolve into each other. */
 export const GALLERY_FRAMES = true;
@@ -19,10 +19,10 @@ export function galleryStops(categories: Item[], services: Item[]): Stop[] {
     if (room.key === "lobby") return { key: room.key, name: "Reception", door: room.door, spots: [], more: [] };
     const category = categories.find((c) => c.slug === room.key);
     const inRoom = services.filter((s) => s.data.category === room.key);
-    const wall = room.spots as { slug: string; clip: string; x: number; y: number }[];
+    const wall = room.spots as { slug: string; clip: string; x: number; y: number; quad: number[][] }[];
     const spots = wall.flatMap((p) => {
       const s = inRoom.find((x) => x.slug === p.slug);
-      return s ? [{ href: `/${s.slug}`, label: String(s.data.title), x: p.x, y: p.y, clip: p.clip }] : [];
+      return s ? [{ href: `/${s.slug}`, label: String(s.data.title), x: p.x, y: p.y, clip: p.clip, quad: p.quad }] : [];
     });
     const more = inRoom.filter((s) => !wall.some((p) => p.slug === s.slug)).map((s) => ({ href: `/${s.slug}`, label: String(s.data.title) }));
     inRoom.forEach((s) => placed.add(s.slug));

@@ -19,7 +19,8 @@ export default function Header({ name, logo, links }: { name: string; logo?: str
   const [sub, setSub] = useState<string | null>(null); // expanded group in the mobile menu
   const [dd, setDd] = useState<string | null>(null); // open dropdown on desktop
   const navRef = useRef<HTMLElement>(null);
-  const home = usePathname() === "/";
+  const path = usePathname();
+  const home = path === "/";
   const [over, setOver] = useState(true); // still above the home page gallery
 
   useEffect(() => {
@@ -32,6 +33,13 @@ export default function Header({ name, logo, links }: { name: string; logo?: str
     window.addEventListener("scroll", check, { passive: true });
     return () => window.removeEventListener("scroll", check);
   }, [home]);
+
+  useEffect(() => { setOpen(false); setSub(null); }, [path]);
+  useEffect(() => {
+    if (!open) return;
+    document.documentElement.style.overflow = "hidden";
+    return () => { document.documentElement.style.removeProperty("overflow"); };
+  }, [open]);
 
   // Mobile menu: Escape or a wider screen closes it.
   useEffect(() => {
@@ -62,10 +70,10 @@ export default function Header({ name, logo, links }: { name: string; logo?: str
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-navy-900">
         Skip to content
       </a>
-      <div className="container-x flex h-[71px] items-center justify-between gap-3">
+      <div className="container-x flex h-[71px] items-center justify-between gap-3 !px-3 sm:!px-6">
         <Link href="/" className="flex shrink-0 items-center gap-2 font-display text-base font-bold tracking-tight">
           {/* the company logo, exactly as supplied; a logo uploaded in the admin replaces it */}
-          <img src={logo && logo !== "/logo-mark.svg" ? logo : "/brand/rushitech-logo.jpg"} alt={name} width={1156} height={849} className="h-[60px] w-auto rounded-lg bg-white object-contain" />
+          <img src={logo && logo !== "/logo-mark.svg" ? logo : "/brand/rushitech-logo.jpg"} alt={name} width={1156} height={849} className="h-[52px] w-auto rounded-xl bg-white object-contain lg:h-[60px]" />
         </Link>
 
         <nav ref={navRef} aria-label="Main" className="hidden items-center gap-0.5 lg:flex">
@@ -104,42 +112,58 @@ export default function Header({ name, logo, links }: { name: string; logo?: str
           <Link href="/book-consultation" className="btn btn-primary ml-2 shrink-0 whitespace-nowrap !px-3 !py-1.5 !text-[13px]"><span className="xl:hidden">Book a Call</span><span className="hidden xl:inline">Book a Consultation</span></Link>
         </nav>
 
-        <button className="rounded p-2 lg:hidden" aria-expanded={open} aria-controls="mobile-nav" aria-label="Toggle menu" onClick={() => setOpen(!open)}>
-          <span aria-hidden className="text-2xl">{open ? "✕" : "☰"}</span>
-        </button>
+        <div className="flex items-center gap-2 lg:hidden">
+          <Link href="/book-consultation" className="btn btn-primary !rounded-full !px-4 !py-2.5 !text-[13px]">Book a Call</Link>
+          <button type="button" className="menu-toggle" aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)}>
+            <span aria-hidden /><span aria-hidden /><span aria-hidden />
+          </button>
+        </div>
       </div>
     </header>
 
     {/* Outside <header>: a backdrop-filter on the header would otherwise change how this "fixed" panel is positioned. */}
-      {open && <button type="button" aria-label="Close menu" tabIndex={-1} onClick={() => setOpen(false)} className="fixed inset-0 z-[59] cursor-default bg-transparent lg:hidden" />}
+      {open && <button type="button" aria-label="Close menu" tabIndex={-1} onClick={() => setOpen(false)} className="fixed inset-0 z-[59] cursor-default bg-black/65 backdrop-blur-sm lg:hidden" />}
       {open && (
-        <nav id="mobile-nav" aria-label="Mobile" className="fixed right-3 top-[76px] z-[61] max-h-[min(66vh,440px)] w-[min(78vw,252px)] overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-navy-900 p-1.5 text-white shadow-2xl lg:hidden">
-          <div className="grid grid-cols-2 gap-1">
+        <nav id="mobile-nav" aria-label="Mobile" className="menu-panel lg:hidden">
+          <ul className="menu-list">
             {links.map((l) => {
               const key = l.href + l.label;
-              const row = "flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[13.5px] font-medium hover:bg-white/10";
-              if (!l.children?.length) return <Link key={key} href={l.href} onClick={() => setOpen(false)} className={row}>{l.label}</Link>;
+              const current = l.href === "/" ? path === "/" : path.startsWith(l.href);
+              if (!l.children?.length) {
+                return (
+                  <li key={key}>
+                    <Link href={l.href} onClick={() => setOpen(false)} aria-current={current ? "page" : undefined} className="menu-row">
+                      <span>{l.label}</span><span aria-hidden className="menu-arrow">›</span>
+                    </Link>
+                  </li>
+                );
+              }
               const expanded = sub === key;
               return (
-                <div key={key} className={expanded ? "col-span-2" : ""}>
+                <li key={key}>
                   {/* Tapping the group name only expands it; it does not open the page. */}
-                  <button type="button" aria-expanded={expanded} onClick={() => setSub(expanded ? null : key)} className={row + " w-full" + (expanded ? " bg-white/5" : "")}>
-                    <span>{l.label}</span>
-                    <span aria-hidden className={"inline-block pl-1 text-slate-300 transition-transform " + (expanded ? "rotate-180" : "")}>▾</span>
+                  <button type="button" aria-expanded={expanded} onClick={() => setSub(expanded ? null : key)} className="menu-row">
+                    <span>{l.label}</span><span aria-hidden className={"menu-arrow " + (expanded ? "rotate-90" : "")}>›</span>
                   </button>
                   {expanded && (
-                    <div className="mt-1 max-h-40 overflow-y-auto rounded-lg bg-black/20 py-1">
-                      <Link href={l.href} onClick={() => setOpen(false)} className="block px-3 py-1 text-[12.5px] font-semibold text-cyan-accent hover:bg-white/10">All {l.label.toLowerCase()} →</Link>
-                      {l.children.map((c) => (
-                        <Link key={c.href} href={c.href} onClick={() => setOpen(false)} className="block px-3 py-1 text-[12.5px] text-slate-300 hover:bg-white/10 hover:text-white">{c.label}</Link>
+                    <div className="menu-sub">
+                      <Link href={l.href} onClick={() => setOpen(false)} className="menu-all">All {l.label.toLowerCase()} →</Link>
+                      {l.children.map((c, i) => (
+                        <div key={c.href}>
+                          {c.group && c.group !== l.children![i - 1]?.group && <p className="menu-group">{c.group}</p>}
+                          <Link href={c.href} onClick={() => setOpen(false)} aria-current={path === c.href ? "page" : undefined} className="menu-child">{c.label}</Link>
+                        </div>
                       ))}
                     </div>
                   )}
-                </div>
+                </li>
               );
             })}
+          </ul>
+          <div className="menu-actions">
+            <Link href="/book-consultation" onClick={() => setOpen(false)} className="btn btn-primary">Book a Consultation</Link>
+            <Link href="/contact" onClick={() => setOpen(false)} className="btn btn-outline">Contact Us</Link>
           </div>
-          <Link href="/book-consultation" onClick={() => setOpen(false)} className="btn btn-primary mt-1.5 w-full !py-1.5 !text-[13px]">Book a Consultation</Link>
         </nav>
       )}
     </>

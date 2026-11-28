@@ -8,7 +8,7 @@ export interface Stop {
   /** where the way to the next room is, in percent of the picture */
   door: { x: number; y: number };
   /** services shown on the wall screens */
-  spots: { href: string; label: string; x: number; y: number; clip: string }[];
+  spots: { href: string; label: string; x: number; y: number; clip: string; quad: number[][] }[];
   /** services of this room without a screen */
   more: { href: string; label: string }[];
 }
@@ -22,6 +22,16 @@ const DWELL = 0.3;       // part of each scroll step spent standing still
 const PICTURE = 16 / 9;  // shape of the rendered pictures
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
+/** The CSS transform that lays a w x h picture exactly onto four corners (clockwise from top left). */
+function ontoCorners(w: number, h: number, [[x0, y0], [x1, y1], [x2, y2], [x3, y3]]: number[][]) {
+  const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3;
+  const dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+  const den = dx1 * dy2 - dx2 * dy1;
+  const g = (dx3 * dy2 - dx2 * dy3) / den, k = (dx1 * dy3 - dx3 * dy1) / den;
+  const a = x1 - x0 + g * x1, b = x3 - x0 + k * x3, d = y1 - y0 + g * y1, e = y3 - y0 + k * y3;
+  return `matrix3d(${a / w},${d / w},0,${g / w},${b / h},${e / h},0,${k / h},0,0,1,0,${x0},${y0},0,1)`;
+}
+
 /**
  * The home page gallery: one continuous rendered space. Scrolling walks the camera from room to room
  * (pre-rendered frames), and at each room the wall screens open the services.
@@ -34,6 +44,8 @@ export default function GalleryWalk({ hero, stops, steps, version, frames }: { h
   const [still, setStill] = useState(true);
   const [hot, setHot] = useState<string | null>(null);
   const walking = useRef(0);
+  const [size, setSize] = useState({ w: 0, h: 0 }); // the picture rectangle on screen, in px
+  const heading = useRef<number | null>(null); // the room being walked to
 
   const last = stops.length - 1;
   const stopSrc = useCallback((i: number, small = false) => `/gallery/stop-${i}${small ? "-s" : ""}.webp?v=${version}`, [version]);
@@ -44,7 +56,7 @@ export default function GalleryWalk({ hero, stops, steps, version, frames }: { h
     // reduced motion, data saver or a slow connection: jump between the room pictures, no walking frames
     const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches || !!net?.saveData || /2g|3g/.test(net?.effectiveType || "");
-    const small = box.clientWidth * Math.min(window.devicePixelRatio || 1, 2) <= 1100;
+    const small = Math.max(box.clientWidth, box.clientHeight * PICTURE) * Math.min(window.devicePixelRatio || 1, 2) <= 1000;
     let eager = false; // walking frames wait until the page has opened or the visitor starts to move
     const cache = new Map<string, HTMLImageElement>();
     const look = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -114,6 +126,7 @@ export default function GalleryWalk({ hero, stops, steps, version, frames }: { h
       const layer = el.querySelector<HTMLElement>(".walk-marks")!;
       layer.style.width = `${w}px`;
       layer.style.height = `${h}px`;
+      setSize((old) => (old.w === w && old.h === h ? old : { w, h }));
       const at = Math.abs(frame / steps - Math.round(frame / steps)) < 0.02;
       setStill(at);
       setRoom(Math.round(frame / steps));
@@ -122,8 +135,8 @@ export default function GalleryWalk({ hero, stops, steps, version, frames }: { h
     const draw = () => {
       raf = 0;
       if (dead) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      const W = Math.min(Math.round(box.clientWidth * dpr), 1920), H = Math.round((W * box.clientHeight) / Math.max(1, box.clientWidth));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = Math.min(Math.round(box.clientWidth * dpr), 2560), H = Math.round((W * box.clientHeight) / Math.max(1, box.clientWidth));
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; shown = -1; }
       wanted = target();
       // glide towards the scroll position so wheel steps feel like walking
@@ -201,7 +214,8 @@ export default function GalleryWalk({ hero, stops, steps, version, frames }: { h
     const start = window.scrollY;
     const end = el.getBoundingClientRect().top + start + (travel * i) / Math.max(1, last);
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const time = calm ? 0 : clamp(Math.abs(end - start) / Math.max(1, travel / last), 0.6, 2.2) * 1700;
+    const time = calm ? 0 : clamp(Math.abs(end - start) / Math.max(1, travel / last), 0.75, 2) * 1300;
+    heading.current = i;
     cancelAnimationFrame(walking.current);
     const html = document.documentElement;
     html.style.scrollBehavior = "auto";
@@ -210,13 +224,99 @@ export default function GalleryWalk({ hero, stops, steps, version, frames }: { h
       const t = time ? clamp((now - t0) / time) : 1;
       window.scrollTo(0, start + (end - start) * (t * t * (3 - 2 * t)));
       if (t < 1) walking.current = requestAnimationFrame(step);
-      else html.style.removeProperty("scroll-behavior");
+      else { heading.current = null; html.style.removeProperty("scroll-behavior"); }
     };
     walking.current = requestAnimationFrame(step);
-    const stop = () => { cancelAnimationFrame(walking.current); html.style.removeProperty("scroll-behavior"); };
-    window.addEventListener("wheel", stop, { once: true, passive: true });
-    window.addEventListener("touchstart", stop, { once: true, passive: true });
   }, [last]);
+
+  /** one scroll, swipe or arrow key walks exactly one room; past the last room the page scrolls as usual */
+  useEffect(() => {
+    const el = root.current!;
+    let quiet = 0;          // a trackpad keeps sending movement after one swipe: wait until it pauses
+    let used = false;
+    let touch: { x: number; y: number } | null = null;
+    let taken = false;      // this swipe already moved us a room
+
+    /** the room to walk to for a move up or down, or null to leave the page alone */
+    const next = (down: boolean): number | null => {
+      const stage = el.querySelector<HTMLElement>(".walk-stage")!;
+      const travel = el.offsetHeight - stage.offsetHeight;
+      const into = -el.getBoundingClientRect().top;
+      if (travel <= 0 || into < -2) return null;
+      const pos = (into / travel) * last;
+      if (down) return pos < last - 0.02 ? Math.floor(pos + 0.02) + 1 : null;
+      if (into > travel + 2) return into - travel < 140 ? last : null; // coming back up into the gallery
+      return pos > 0.02 ? Math.ceil(pos - 0.02) - 1 : null;
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      const to = heading.current ?? next(e.deltaY > 0);
+      const busy = heading.current !== null || used;
+      if (to === null && !busy) return;
+      e.preventDefault();
+      window.clearTimeout(quiet);
+      quiet = window.setTimeout(() => { used = false; }, 180);
+      if (busy || to === null || Math.abs(e.deltaY) < 4) return;
+      used = true;
+      walkTo(to);
+    };
+    const onTouchStart = (e: TouchEvent) => { taken = false; touch = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; };
+    const onTouchMove = (e: TouchEvent) => {
+      if (taken) { if (e.cancelable) e.preventDefault(); return; }
+      if (!touch) return;
+      const dy = touch.y - e.touches[0].clientY, dx = touch.x - e.touches[0].clientX;
+      if (Math.abs(dx) > Math.abs(dy)) return;
+      if (heading.current !== null) { e.preventDefault(); return; }
+      const to = next(dy > 0);
+      if (to === null) return;
+      e.preventDefault();
+      if (Math.abs(dy) > 28) { taken = true; walkTo(to); }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      const at = e.target as HTMLElement;
+      if (e.altKey || e.ctrlKey || e.metaKey || at.closest("input, textarea, select, [contenteditable]")) return;
+      const space = e.key === " " && !at.closest("button, a");
+      const down = e.key === "ArrowDown" || e.key === "PageDown" || (space && !e.shiftKey);
+      const up = e.key === "ArrowUp" || e.key === "PageUp" || (space && e.shiftKey);
+      if (!down && !up) return;
+      const to = next(down);
+      if (to === null && heading.current === null) return;
+      e.preventDefault();
+      if (heading.current === null && to !== null) walkTo(to);
+    };
+    window.addEventListener("wheel", onWheel, { passive: false });
+    el.addEventListener("touchstart", onTouchStart, { passive: true });
+    el.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.clearTimeout(quiet);
+      cancelAnimationFrame(walking.current);
+      heading.current = null;
+      document.documentElement.style.removeProperty("scroll-behavior");
+      window.removeEventListener("wheel", onWheel);
+      el.removeEventListener("touchstart", onTouchStart);
+      el.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [last, walkTo]);
+
+  /* the screens play while the visitor stands in front of them */
+  useEffect(() => {
+    const el = root.current!;
+    const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const sparing = window.matchMedia("(prefers-reduced-motion: reduce)").matches || !!net?.saveData || /2g|3g/.test(net?.effectiveType || "");
+    let visible = true;
+    const update = () => {
+      el.querySelectorAll<HTMLVideoElement>("video.walk-screen").forEach((v) => {
+        if (still && visible && !sparing) { v.muted = true; v.play().catch(() => {}); } else v.pause();
+      });
+    };
+    const io = new IntersectionObserver((es) => { visible = es[0].isIntersecting; update(); });
+    io.observe(el);
+    update();
+    return () => io.disconnect();
+  }, [room, still, size.w]);
 
   const here = stops[room];
 
@@ -229,9 +329,15 @@ export default function GalleryWalk({ hero, stops, steps, version, frames }: { h
             <img src={stopSrc(0)} srcSet={`${stopSrc(0, true)} 960w, ${stopSrc(0)} 1920w`} sizes="100vw" alt="" width={1920} height={1080} fetchPriority="high" />
             <canvas ref={canvas} aria-hidden />
             <div className={`walk-marks ${still ? "is-still" : ""}`}>
+              {/* the wall screens, working: each demo recording laid exactly over its rendered screen */}
+              {size.w > 0 && here.spots.map((s) => (
+                <video key={`screen${s.clip}`} className="walk-screen" poster={`/gallery/screens/${s.clip}.webp?v=${version}`} src={`/gallery/screens/${s.clip}.mp4?v=${version}`}
+                  muted loop playsInline preload="none" disablePictureInPicture aria-hidden tabIndex={-1} width={1280} height={630}
+                  style={{ transform: ontoCorners(1280, 630, s.quad.map(([x, y]) => [(x / 100) * size.w, (y / 100) * size.h])) }} />
+              ))}
               {here.spots.map((s) => (
-                <Link key={s.href} href={s.href} className={`walk-spot ${hot === s.href ? "is-hot" : ""} ${s.x > 66 ? "to-left" : ""} ${s.x < 30 ? "to-right" : ""} ${s.y < 40 ? "to-below" : ""}`}
-                  style={{ left: `${s.x}%`, top: `${s.y}%` }} tabIndex={still ? 0 : -1}
+                <Link key={s.href} href={s.href} className={`walk-spot ${hot === s.href ? "is-hot" : ""} ${s.x > 66 ? "to-left" : ""} ${s.x < 30 ? "to-right" : ""} ${s.quad[2][1] < 42 ? "to-below" : ""}`}
+                  style={{ left: `${(s.quad[2][0] + s.quad[3][0]) / 2}%`, top: `${(s.quad[2][1] + s.quad[3][1]) / 2}%` }} tabIndex={still ? 0 : -1} /* on the lower edge, so the working screen stays clear */
                   onMouseEnter={() => setHot(s.href)} onMouseLeave={() => setHot(null)} onFocus={() => setHot(s.href)} onBlur={() => setHot(null)}>
                   <span className="walk-dot" aria-hidden />
                   <span className="walk-tip">
@@ -241,7 +347,7 @@ export default function GalleryWalk({ hero, stops, steps, version, frames }: { h
                 </Link>
               ))}
               {room < last && (
-                <button type="button" className="walk-door" style={{ left: `${clamp(here.door.x, 10, 90)}%`, top: `${here.door.y}%` }} tabIndex={still ? 0 : -1} onClick={() => walkTo(room + 1)} aria-label={`Walk to ${stops[room + 1].name}`}>
+                <button type="button" className="walk-door" style={{ left: `${clamp(here.door.x, 10, 83)}%`, top: `${here.door.y}%` }} tabIndex={still ? 0 : -1} onClick={() => walkTo(room + 1)} aria-label={`Walk to ${stops[room + 1].name}`}>
                   <span className="walk-dot" aria-hidden />
                   <span className="walk-door-label">{stops[room + 1].name} <i aria-hidden>→</i></span>
                 </button>
