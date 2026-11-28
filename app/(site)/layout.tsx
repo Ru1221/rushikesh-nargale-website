@@ -24,7 +24,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <>
       <Header name={s.general.siteName} logo={s.general.logo} links={links} />
-      <main id="main">{children}</main>
+      <main id="main" className="site-dark">{children}</main>
       <ChatWidget />
       <Footer name={s.general.siteName} tagline={s.general.tagline} text={s.footer.text} links={footerLinks} contact={s.contact} />
     </>

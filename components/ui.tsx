@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { mapPhotos } from "@/lib/photos";
+import Visual from "@/components/Visual";
 
 export function PageHero({ eyebrow, title, subtitle, image, children }: { eyebrow?: string; title: string; subtitle?: string; image?: string; children?: ReactNode }) {
   return (
@@ -12,21 +13,23 @@ export function PageHero({ eyebrow, title, subtitle, image, children }: { eyebro
           {subtitle && <p className="mt-4 max-w-2xl text-lg text-slate-300">{subtitle}</p>}
           {children}
         </div>
-        {image && <img src={mapPhotos(image)} alt="" className="w-full rounded-2xl object-cover shadow-2xl ring-1 ring-white/10" />}
+        {image && <Visual src={mapPhotos(image)} eager className="w-full rounded-2xl object-cover shadow-2xl ring-1 ring-white/10" />}
       </div>
     </section>
   );
 }
 
 export function SectionHead({ title, intro, image }: { title?: string; intro?: string; image?: string }) {
-  if (!title && !intro && !image) return null;
+  const src = image ? mapPhotos(image) : "";
+  const photo = src && !src.startsWith("/img/") ? src : ""; // the built-in drawings are decoration only
+  if (!title && !intro && !photo) return null;
   return (
-    <div className={`mb-8 ${image ? "grid items-center gap-6 md:grid-cols-2" : "max-w-2xl"}`}>
+    <div className={`section-head mb-10 ${photo ? "grid items-center gap-6 md:grid-cols-2" : "mx-auto max-w-2xl text-center"}`}>
       <div>
         {title && <h2 className="h2">{title}</h2>}
-        {intro && <p className="mt-2 text-slate-600">{intro}</p>}
+        {intro && <p className="mt-3 text-slate-600">{intro}</p>}
       </div>
-      {image && <img src={mapPhotos(image)} alt="" loading="lazy" className="w-full rounded-2xl object-cover shadow-lg ring-1 ring-slate-200" />}
+      {photo && <img src={photo} alt="" loading="lazy" className="w-full rounded-2xl object-cover shadow-lg" />}
     </div>
   );
 }
@@ -43,7 +46,7 @@ export function Empty({ title, text }: { title: string; text?: string }) {
 export function ServiceCard({ href, title, text, image }: { href: string; title: string; text: string; image?: string }) {
   return (
     <Link href={href} className="card group block overflow-hidden !p-0">
-      {image && <img src={image} alt="" loading="lazy" className="aspect-video w-full object-cover transition group-hover:scale-[1.03]" />}
+      {image && <Visual src={image} flat className="aspect-video w-full object-cover transition group-hover:scale-[1.03]" />}
       <div className="p-6">
         <h3 className="text-lg font-semibold text-navy-900 group-hover:text-brand">{title}</h3>
         <p className="mt-2 text-sm text-slate-600">{text}</p>

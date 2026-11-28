@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Visual from "./Visual";
 import { useEffect, useState } from "react";
 
 export interface Slide { image: string; title: string; text: string; href?: string }
@@ -68,7 +69,7 @@ export default function Slider({ slides, interval = 5000, stacked = false }: { s
           return (
             <div key={k} className={`grid w-full shrink-0 ${stacked ? "" : "md:grid-cols-5"}`} role="group" aria-roledescription="slide" aria-label={`${(k % n) + 1} of ${n}`} aria-hidden={!visible}>
               <div className={stacked ? "" : "md:col-span-3"}>
-                <img src={s.image} alt="" className="aspect-video h-full w-full object-cover" />
+                <Visual src={s.image} className="aspect-video h-full w-full object-cover" />
               </div>
               <div className={`flex flex-col justify-center p-5 pb-14 text-white ${stacked ? "" : "md:col-span-2 md:p-10 md:pb-10"}`}>
                 <p className="text-xs font-semibold uppercase tracking-widest text-cyan-accent">{String((k % n) + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</p>

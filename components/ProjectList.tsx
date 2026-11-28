@@ -3,6 +3,7 @@ import { list } from "@/lib/content";
 import { Breadcrumbs, PageHero, Tag, Empty, RichText, ServiceCard } from "@/components/ui";
 import Video from "@/components/Video";
 import { notFound } from "next/navigation";
+import Visual from "@/components/Visual";
 
 const META = {
   portfolio: { base: "/portfolio", label: "Portfolio", title: "Portfolio", sub: "Selected projects and automation work." },
@@ -22,7 +23,7 @@ export async function ProjectIndex({ kind }: { kind: K }) {
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {ps.map((p) => (
             <Link key={p.slug} href={`${m.base}/${p.slug}`} className="card block">
-              {p.data.images?.[0] && <img src={p.data.images[0]} alt="" loading="lazy" className="mb-3 aspect-video w-full rounded-lg object-cover" />}
+              {p.data.images?.[0] && <Visual src={p.data.images[0]} flat className="mb-3 aspect-video w-full rounded-lg object-cover" />}
               <h2 className="font-semibold text-navy-900">{p.data.title}</h2>
               <p className="mt-2 text-sm text-slate-600">{p.data.description}</p>
               <div className="mt-3 flex flex-wrap gap-2">{(p.data.tech || []).map((t: string) => <Tag key={t}>{t}</Tag>)}</div>
@@ -46,7 +47,7 @@ export async function ProjectDetail({ kind, slug }: { kind: K; slug: string }) {
       <PageHero eyebrow={m.label} title={d.title} subtitle={d.description} />
       <Breadcrumbs trail={[{ label: m.label, href: m.base }, { label: d.title }]} />
       <div className="container-x max-w-3xl space-y-8 py-12">
-        {d.images?.[0] && <img src={d.images[0]} alt={d.title} className="w-full rounded-xl" />}
+        {d.images?.[0] && <Visual src={d.images[0]} alt={d.title} eager className="w-full rounded-xl" />}
         {d.problem && <section><h2 className="h2 mb-2">Business problem</h2><RichText text={d.problem} /></section>}
         {d.solution && <section><h2 className="h2 mb-2">Solution</h2><RichText text={d.solution} /></section>}
         {d.features?.length > 0 && <section><h2 className="h2 mb-2">Features</h2><ul className="list-disc pl-6 text-slate-700">{d.features.map((f: string) => <li key={f}>{f}</li>)}</ul></section>}

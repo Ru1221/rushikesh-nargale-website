@@ -1,0 +1,207 @@
+{
+ "ai": {
+  "spots": [
+   {
+    "slug": "ai-chatbots",
+    "x": 46.03,
+    "y": 42.12,
+    "d": 0.098,
+    "clip": "01"
+   },
+   {
+    "slug": "ai-voice-agents",
+    "x": 28.2,
+    "y": 36.21,
+    "d": 0.098,
+    "clip": "02"
+   },
+   {
+    "slug": "ai-agents",
+    "x": 28.2,
+    "y": 49.3,
+    "d": 0.098,
+    "clip": "03"
+   },
+   {
+    "slug": "document-ai",
+    "x": 82.59,
+    "y": 36.3,
+    "d": 0.16,
+    "clip": "04"
+   },
+   {
+    "slug": "ai-automation",
+    "x": 92.59,
+    "y": 32.54,
+    "d": 0.306,
+    "clip": "17"
+   }
+  ],
+  "door": {
+   "x": 71.15,
+   "y": 53.25
+  }
+ },
+ "lobby": {
+  "spots": [
+   {
+    "slug": "about",
+    "x": 46.03,
+    "y": 42.12,
+    "d": 0.098,
+    "clip": "lobby"
+   }
+  ],
+  "door": {
+   "x": 71.15,
+   "y": 53.25
+  }
+ },
+ "estimation": {
+  "spots": [
+   {
+    "slug": "ai-estimation",
+    "x": 46.03,
+    "y": 42.12
+   },
+   {
+    "slug": "ai-tender-agent",
+    "x": 28.2,
+    "y": 42.37
+   }
+  ],
+  "door": {
+   "x": 71.15,
+   "y": 53.25
+  }
+ },
+ "accounts": {
+  "spots": [
+   {
+    "slug": "accounts-automation",
+    "x": 46.03,
+    "y": 42.12
+   },
+   {
+    "slug": "tally-integration",
+    "x": 28.2,
+    "y": 36.21
+   },
+   {
+    "slug": "zoho-automation",
+    "x": 28.2,
+    "y": 49.3
+   },
+   {
+    "slug": "accounting-tally-services",
+    "x": 82.59,
+    "y": 36.3
+   },
+   {
+    "slug": "mis-reports",
+    "x": 92.59,
+    "y": 32.54
+   }
+  ],
+  "door": {
+   "x": 71.15,
+   "y": 53.25
+  }
+ },
+ "hrsales": {
+  "spots": [
+   {
+    "slug": "hr-automation",
+    "x": 46.03,
+    "y": 42.12
+   },
+   {
+    "slug": "sales-automation",
+    "x": 28.2,
+    "y": 42.37
+   },
+   {
+    "slug": "appointment-automation",
+    "x": 85.12,
+    "y": 40.11
+   }
+  ],
+  "door": {
+   "x": 71.15,
+   "y": 53.25
+  }
+ },
+ "software": {
+  "spots": [
+   {
+    "slug": "business-automation",
+    "x": 46.03,
+    "y": 42.12
+   },
+   {
+    "slug": "custom-software",
+    "x": 28.2,
+    "y": 36.21
+   },
+   {
+    "slug": "software-integration",
+    "x": 28.2,
+    "y": 49.3
+   },
+   {
+    "slug": "workflow-automation",
+    "x": 82.59,
+    "y": 36.3
+   },
+   {
+    "slug": "website-development",
+    "x": 92.59,
+    "y": 32.54
+   }
+  ],
+  "door": {
+   "x": 71.15,
+   "y": 53.25
+  }
+ },
+ "card-ai": {
+  "rect": {
+   "x": 20.05,
+   "y": 21.11,
+   "w": 59.9,
+   "h": 52.36
+  }
+ },
+ "card-accounts": {
+  "rect": {
+   "x": 20.05,
+   "y": 21.11,
+   "w": 59.9,
+   "h": 52.36
+  }
+ },
+ "card-estimation": {
+  "rect": {
+   "x": 20.05,
+   "y": 21.11,
+   "w": 59.9,
+   "h": 52.36
+  }
+ },
+ "card-hrsales": {
+  "rect": {
+   "x": 20.05,
+   "y": 21.11,
+   "w": 59.9,
+   "h": 52.36
+  }
+ },
+ "card-software": {
+  "rect": {
+   "x": 20.05,
+   "y": 21.11,
+   "w": 59.9,
+   "h": 52.36
+  }
+ }
+}

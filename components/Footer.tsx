@@ -11,7 +11,7 @@ export default function Footer({
     <footer className="bg-navy-950 text-slate-300">
       <div className="container-x grid gap-10 py-12 md:grid-cols-3">
         <div>
-          <Link href="/" aria-label={`${name} - ${tagline}`}><img src="/logo-dark.svg" alt={`${name} - ${tagline}`} width="725" height="130" loading="lazy" className="h-auto w-full max-w-[320px]" /></Link>
+          <Link href="/" aria-label={`${name} - ${tagline}`}><img src="/brand/rushitech-logo.jpg" alt={`${name} - ${tagline}`} width="1156" height="849" loading="lazy" className="h-auto w-full max-w-[240px] rounded-2xl bg-white" /></Link>
           <p className="mt-3 text-sm">{text}</p>
         </div>
         <nav aria-label="Footer">

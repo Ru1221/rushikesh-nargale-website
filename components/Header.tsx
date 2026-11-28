@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 
 export interface NavLink {
   label: string;
@@ -18,6 +19,19 @@ export default function Header({ name, logo, links }: { name: string; logo?: str
   const [sub, setSub] = useState<string | null>(null); // expanded group in the mobile menu
   const [dd, setDd] = useState<string | null>(null); // open dropdown on desktop
   const navRef = useRef<HTMLElement>(null);
+  const home = usePathname() === "/";
+  const [over, setOver] = useState(true); // still above the home page gallery
+
+  useEffect(() => {
+    if (!home) return;
+    const check = () => {
+      const walk = document.querySelector<HTMLElement>(".walk");
+      setOver(!!walk && walk.getBoundingClientRect().bottom > 90);
+    };
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, [home]);
 
   // Mobile menu: Escape or a wider screen closes it.
   useEffect(() => {
@@ -44,14 +58,14 @@ export default function Header({ name, logo, links }: { name: string; logo?: str
 
   return (
     <>
-    <header className="sticky top-0 z-[60] border-b border-white/10 bg-navy-950/95 text-white backdrop-blur">
+    <header className={`sticky top-0 z-[60] border-b text-white transition-colors duration-300 ${home && over ? "border-transparent bg-gradient-to-b from-black/75 to-transparent" : "border-white/10 bg-navy-950/95 backdrop-blur"}`}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-navy-900">
         Skip to content
       </a>
-      <div className="container-x flex h-14 items-center justify-between gap-3">
+      <div className="container-x flex h-[71px] items-center justify-between gap-3">
         <Link href="/" className="flex shrink-0 items-center gap-2 font-display text-base font-bold tracking-tight">
-          {logo ? <img src={logo} alt="" className="h-7 w-7 rounded object-contain" /> : <img src="/logo-mark.svg" alt="" className="h-7 w-7" />}
-          <Brand name={name} />
+          {/* the company logo, exactly as supplied; a logo uploaded in the admin replaces it */}
+          <img src={logo && logo !== "/logo-mark.svg" ? logo : "/brand/rushitech-logo.jpg"} alt={name} width={1156} height={849} className="h-[60px] w-auto rounded-lg bg-white object-contain" />
         </Link>
 
         <nav ref={navRef} aria-label="Main" className="hidden items-center gap-0.5 lg:flex">
@@ -99,7 +113,7 @@ export default function Header({ name, logo, links }: { name: string; logo?: str
     {/* Outside <header>: a backdrop-filter on the header would otherwise change how this "fixed" panel is positioned. */}
       {open && <button type="button" aria-label="Close menu" tabIndex={-1} onClick={() => setOpen(false)} className="fixed inset-0 z-[59] cursor-default bg-transparent lg:hidden" />}
       {open && (
-        <nav id="mobile-nav" aria-label="Mobile" className="fixed right-3 top-[60px] z-[61] max-h-[min(66vh,440px)] w-[min(78vw,252px)] overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-navy-900 p-1.5 text-white shadow-2xl lg:hidden">
+        <nav id="mobile-nav" aria-label="Mobile" className="fixed right-3 top-[76px] z-[61] max-h-[min(66vh,440px)] w-[min(78vw,252px)] overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-navy-900 p-1.5 text-white shadow-2xl lg:hidden">
           <div className="grid grid-cols-2 gap-1">
             {links.map((l) => {
               const key = l.href + l.label;

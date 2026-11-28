@@ -1,3 +1,4 @@
+import Visual from "@/components/Visual";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { list } from "@/lib/content";
@@ -15,7 +16,7 @@ export default async function Industries() {
         {!inds.length && <Empty title="No industries published yet" />}
         {inds.map(({ slug, data: d }) => (
           <section key={slug} id={slug} className="card scroll-mt-24">
-            {d.image && <img src={d.image} alt="" loading="lazy" className="mb-4 aspect-video w-full rounded-lg object-cover" />}
+            {d.image && <Visual src={d.image} flat className="mb-4 aspect-video w-full rounded-lg object-cover" />}
             <h2 className="text-xl font-semibold text-navy-900">{d.name}</h2>
             <p className="mt-2 text-slate-600">{d.description}</p>
             <p className="mt-4 text-sm font-medium text-slate-700">Relevant services</p>

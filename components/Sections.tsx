@@ -8,6 +8,7 @@ import Slider from "./Slider";
 import Avatar from "./Avatar";
 import FaqAccordion from "./FaqAccordion";
 import { serviceNames } from "@/lib/helpers";
+import Visual from "@/components/Visual";
 
 const wrap = (children: React.ReactNode, alt = false) => (
   <section className={`section ${alt ? "bg-slate-50" : ""}`}>
@@ -41,7 +42,7 @@ export async function SectionView({ s }: { s: Section }) {
             {(s.items || []).some((x: any) => x.image) ? (
               <Slider stacked slides={s.items.filter((x: any) => x.image).map((x: any) => ({ image: x.image, title: x.title, text: x.text, href: x.href }))} interval={(s.seconds || 5) * 1000} />
             ) : s.video ? <Video url={s.video} poster={s.image} title={s.title} /> : s.image ? (
-              <img src={s.image} alt="" className="w-full rounded-2xl shadow-2xl" />
+              <Visual src={s.image} eager className="w-full rounded-2xl shadow-2xl" />
             ) : null}
           </div>
         </section>
@@ -58,7 +59,7 @@ export async function SectionView({ s }: { s: Section }) {
             <RichText text={s.body} />
             {s.ctaLabel && <Link href={s.ctaHref || "/contact"} className="btn btn-primary mt-2">{s.ctaLabel}</Link>}
           </div>
-          {s.image ? <img src={s.image} alt={s.imageAlt || ""} loading="lazy" className="w-full rounded-xl shadow-lg" /> : (
+          {s.image ? <Visual src={s.image} alt={s.imageAlt || ""} className="w-full rounded-xl shadow-lg" /> : (
             <div className="grid aspect-[4/3] place-items-center rounded-xl bg-gradient-to-br from-navy-800 to-brand text-5xl text-white/80" aria-hidden>⚙</div>
           )}
         </div>
@@ -108,7 +109,7 @@ export async function SectionView({ s }: { s: Section }) {
           <div className="grid gap-5 md:grid-cols-3">
             {ps.map((p) => (
               <Link key={p.slug} href={`${base}/${p.slug}`} className="card block">
-                {p.data.images?.[0] && <img src={p.data.images[0]} alt="" loading="lazy" className="mb-3 aspect-video w-full rounded-lg object-cover" />}
+                {p.data.images?.[0] && <Visual src={p.data.images[0]} flat className="mb-3 aspect-video w-full rounded-lg object-cover" />}
                 <h3 className="font-semibold text-navy-900">{p.data.title}</h3>
                 <p className="mt-2 text-sm text-slate-600">{p.data.description}</p>
                 <div className="mt-3 flex flex-wrap gap-2">{(p.data.tech || []).map((t: string) => <Tag key={t}>{t}</Tag>)}</div>
@@ -127,7 +128,7 @@ export async function SectionView({ s }: { s: Section }) {
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {inds.map((i) => (
               <Link key={i.slug} href={`/industries#${i.slug}`} className="card group block overflow-hidden !p-0">
-                {i.data.image && <img src={i.data.image} alt="" loading="lazy" className="aspect-video w-full object-cover transition group-hover:scale-[1.03]" />}
+                {i.data.image && <Visual src={i.data.image} flat className="aspect-video w-full object-cover" />}
                 <div className="p-5"><h3 className="font-semibold text-navy-900">{i.data.name}</h3><p className="mt-2 text-sm text-slate-600">{i.data.description}</p></div>
               </Link>
             ))}
