@@ -7,7 +7,7 @@ export const metadata = { title: { default: "Admin", template: "%s | Admin" }, r
 
 const links: [string, string][] = [
   ["/admin", "Dashboard"], ["/admin/pages", "Pages"], ["/admin/services", "Services"], ["/admin/categories", "Categories"],
-  ["/admin/industries", "Industries"], ["/admin/portfolio", "Portfolio"], ["/admin/case-studies", "Case studies"], ["/admin/blog", "Blog"],
+  ["/admin/industries", "Industries"], ["/admin/portfolio", "Portfolio"], ["/admin/case-studies", "Case studies"],
   ["/admin/faq", "FAQs"], ["/admin/team", "Team"], ["/admin/blocks", "Reusable blocks"], ["/admin/media", "Images"], ["/admin/media/videos", "Videos"],
   ["/admin/inquiries", "Inquiries"], ["/admin/navigation", "Navigation"], ["/admin/settings", "Settings"],
 ];

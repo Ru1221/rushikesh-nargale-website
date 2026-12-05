@@ -94,19 +94,6 @@ export const RESOURCES: Record<string, Resource> = {
     defaults: { kind: "case_study" }, match: (d) => d.kind === "case_study", public: (s) => `/case-studies/${s}`,
     fields: [] as Field[], // filled below (same as portfolio)
   },
-  blog: {
-    key: "blog", kind: "post", title: "Blog", singular: "post", titleField: "title", slugFrom: "title", seo: true, public: (s) => `/blog/${s}`,
-    fields: [
-      { name: "title", label: "Title", type: "text" },
-      { name: "excerpt", label: "Excerpt", type: "textarea", rows: 2 },
-      { name: "content", label: "Content", type: "textarea", rows: 14, help: "Blank line = new paragraph. ## heading, - list." },
-      { name: "image", label: "Featured image", type: "media" },
-      { name: "category", label: "Category", type: "text" },
-      { name: "tags", label: "Tags (one per line)", type: "lines" },
-      { name: "publishedAt", label: "Publication date", type: "date" },
-      ...seoFields,
-    ],
-  },
   faq: {
     key: "faq", kind: "faq", title: "FAQs", singular: "FAQ", titleField: "q", slugFrom: "q",
     fields: [

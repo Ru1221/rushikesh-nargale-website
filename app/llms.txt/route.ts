@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 /** A plain-text summary of the business for AI assistants (llms.txt), built from the published content. */
 export async function GET() {
-  const [s, services, projects, team, faqs, posts] = await Promise.all([settings(), list("service"), list("project"), list("team"), list("faq"), list("post")]);
+  const [s, services, projects, team, faqs] = await Promise.all([settings(), list("service"), list("project"), list("team"), list("faq")]);
   const link = (title: string, path: string, note?: string) => `- [${title}](${absUrl(path)})${note ? `: ${note}` : ""}`;
   const of = (kind: string) => projects.filter((p) => (p.data.kind || "portfolio") === kind);
   const c = s.contact;
@@ -24,8 +24,6 @@ export async function GET() {
     team.map((t) => link(t.data.name, `/team#${t.slug}`, t.data.short || t.data.title)).join("\n"),
     "## Frequently asked questions",
     faqs.map((f) => `### ${f.data.q}\n${f.data.a}`).join("\n\n"),
-    "## Articles",
-    posts.map((x) => link(x.data.title, `/blog/${x.slug}`, x.data.excerpt)).join("\n"),
   ].join("\n\n");
   return new Response(text + "\n", { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
 }

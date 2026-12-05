@@ -157,3 +157,19 @@ AI prompt template: *"Photorealistic cinematic photograph of <subject>, shallow 
 | `blog-checklist.jpg` | Blog: checklist | checklist pen notebook |
 
 97 photos in total.
+
+## Photos in use
+
+From Pexels (https://www.pexels.com/license/: free for commercial use, no attribution required), added 5 Dec 2026.
+
+| Name | Source |
+| --- | --- |
+| `about-hero.jpg` | https://www.pexels.com/photo/1181271/ |
+| `hero-consult.jpg` | https://www.pexels.com/photo/7731372/ |
+| `hero-contact.jpg` | https://www.pexels.com/photo/7054508/ |
+| `hero-faq.jpg` | https://www.pexels.com/photo/4240505/ |
+| `hero-industries.jpg` | https://www.pexels.com/photo/8482865/ |
+| `hiw-hero.jpg` | https://www.pexels.com/photo/17724731/ |
+| `pricing-hero.jpg` | https://www.pexels.com/photo/7688524/ |
+| `legal-privacy.jpg` | https://www.pexels.com/photo/36740854/ |
+| `terms-hero.jpg` | https://www.pexels.com/photo/261621/ |

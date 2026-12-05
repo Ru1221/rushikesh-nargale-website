@@ -86,20 +86,6 @@ export function service(slug: string, d: Record<string, any>) {
   };
 }
 
-export function article(slug: string, d: Record<string, any>) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    headline: d.title,
-    description: d.excerpt,
-    datePublished: d.publishedAt || undefined,
-    image: d.image && !/\.svg/i.test(d.image) ? full(d.image) : undefined,
-    mainEntityOfPage: absUrl(`/blog/${slug}`),
-    author: { "@id": absUrl("/#business") },
-    publisher: { "@id": absUrl("/#business") },
-  };
-}
-
 export function project(path: string, d: Record<string, any>) {
   return {
     "@context": "https://schema.org",

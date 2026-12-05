@@ -13,7 +13,7 @@ export default async function Team() {
   const team = await list("team");
   return (
     <>
-      <PageHero eyebrow="Team" title="Meet the team" subtitle="The two people you will work with on your project." image="/img/hero-team.svg" />
+      <PageHero eyebrow="Team" title="Meet the team" subtitle="The two people you will work with on your project." />
       <Breadcrumbs trail={[{ label: "Team" }]} />
       <div className="container-x grid gap-8 py-12 lg:grid-cols-2">
         {!team.length && <Empty title="No team profiles published yet" />}

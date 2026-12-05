@@ -7,7 +7,7 @@ import { business } from "@/lib/schema";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [s, nav, services, cats, team] = await Promise.all([settings(), list("nav"), list("service"), list("category"), list("team")]);
-  const visible = nav.filter((n) => n.data.visible !== false);
+  const visible = nav.filter((n) => n.data.visible !== false && !String(n.data.href).startsWith("/blog"));
   const headerItems = visible.filter((n) => n.data.location === "header");
   const catName = (slug: string) => cats.find((c) => c.slug === slug)?.data.name || "";
   const links: NavLink[] = headerItems
