@@ -32,8 +32,12 @@ h1 { letter-spacing: -0.035em; }
 .walk { position: relative; margin-top: -72px; height: calc(100vh + (var(--stops) - 1) * 170vh); background: #0b0806; color: #fff; }
 .walk-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .walk-view { position: absolute; inset: 0; overflow: hidden; }
-.walk-move { position: absolute; inset: 0; transform: translate(calc(var(--lx, 0) * -22px), calc(var(--ly, 0) * -14px)) scale(1.035); }
-.walk-move canvas, .walk-move > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.walk-move { position: absolute; inset: 0; }
+.walk-pic { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.07); transition: opacity .25s ease .35s, transform .6s ease; }
+.walk-pic.is-passed { transform: scale(1.14); }
+.walk-pic.is-here { z-index: 1; opacity: 1; transform: none; transition: opacity .45s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+.walk-marks { z-index: 2; }
+@media (prefers-reduced-motion: reduce) { .walk-pic, .walk-pic.is-here { transform: none; transition: none; } }
 .walk-marks { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s; }
 .walk-marks.is-still { opacity: 1; visibility: visible; }
 .walk-screen { position: absolute; left: 0; top: 0; max-width: none; width: 1280px; height: 630px; object-fit: cover; background: #f2f4fa; transform-origin: 0 0; filter: brightness(.93); backface-visibility: hidden; }
@@ -87,6 +91,11 @@ h1 { letter-spacing: -0.035em; }
   .walk-tip { display: none; }
   .walk-spot { width: 30px; height: 30px; margin: -15px 0 0 -15px; }
   .walk-door { display: none; } /* the dots below and "Walk in" move between rooms here */
+}
+/* a wide but short window: a lower picture, so the text and its buttons stay clear of the room dots */
+@media (max-aspect-ratio: 13/10) and (min-width: 561px) and (max-height: 960px) {
+  .walk-view { height: 46svh; }
+  .walk-card { top: calc(72px + 46svh + 16px); }
 }
 
 /* ---------- a service's screen recording standing on a rendered desk ---------- */

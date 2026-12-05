@@ -5,7 +5,7 @@ import { getAny } from "@/lib/content";
 import { list } from "@/lib/content";
 import { Sections } from "@/components/Sections";
 import GalleryWalk from "@/components/GalleryWalk";
-import { galleryStops, GALLERY_FRAMES, GALLERY_STEPS, GALLERY_VERSION } from "@/lib/gallery";
+import { galleryStops, GALLERY_VERSION } from "@/lib/gallery";
 import type { Section } from "@/lib/types";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,9 +26,7 @@ export default async function Home() {
       <GalleryWalk
         hero={{ eyebrow: hero.eyebrow, title: hero.title, subtitle: hero.subtitle, primaryLabel: hero.primaryLabel, primaryHref: hero.primaryHref, secondaryLabel: hero.secondaryLabel, secondaryHref: hero.secondaryHref }}
         stops={galleryStops(categories, services)}
-        steps={GALLERY_STEPS}
         version={GALLERY_VERSION}
-        frames={GALLERY_FRAMES}
       />
       <Sections sections={sections.filter((s) => s !== hero)} />
     </>

@@ -4,9 +4,6 @@ import data from "./gallery.json";
 
 /** Bump after rendering new pictures so browsers do not keep the old ones. */
 export const GALLERY_VERSION = 5;
-export const GALLERY_STEPS: number = data.steps;
-/** True once the walking frames (public/gallery/walk-*.webp) are published; until then rooms dissolve into each other. */
-export const GALLERY_FRAMES = true;
 
 /**
  * The rooms of the home page gallery (rendered by scripts/gallery/gallery.py): reception, then one room per
