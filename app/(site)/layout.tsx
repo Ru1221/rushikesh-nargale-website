@@ -2,9 +2,11 @@ import Header, { type NavLink } from "@/components/Header";
 import Footer from "@/components/Footer";
 import ChatWidget from "@/components/ChatWidget";
 import { list, settings } from "@/lib/content";
+import JsonLd from "@/components/JsonLd";
+import { business } from "@/lib/schema";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [s, nav, services, cats] = await Promise.all([settings(), list("nav"), list("service"), list("category")]);
+  const [s, nav, services, cats, team] = await Promise.all([settings(), list("nav"), list("service"), list("category"), list("team")]);
   const visible = nav.filter((n) => n.data.visible !== false);
   const headerItems = visible.filter((n) => n.data.location === "header");
   const catName = (slug: string) => cats.find((c) => c.slug === slug)?.data.name || "";
@@ -23,6 +25,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
 
   return (
     <>
+      <JsonLd data={business(s, services, team)} />
       <Header name={s.general.siteName} logo={s.general.logo} links={links} />
       <main id="main" className="site-dark">{children}</main>
       <ChatWidget />

@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { list } from "@/lib/content";
+import { list, settings } from "@/lib/content";
+import JsonLd from "@/components/JsonLd";
+import { project } from "@/lib/schema";
 import { Breadcrumbs, PageHero, Tag, Empty, RichText, ServiceCard } from "@/components/ui";
 import Video from "@/components/Video";
 import { notFound } from "next/navigation";
@@ -14,9 +16,17 @@ type K = keyof typeof META;
 export async function ProjectIndex({ kind }: { kind: K }) {
   const m = META[kind];
   const ps = (await list("project")).filter((p) => (p.data.kind || "portfolio") === kind);
+  const personal: string = kind === "portfolio" ? (await settings()).contact.portfolio || "" : "";
   return (
     <>
-      <PageHero eyebrow={m.label} title={m.title} subtitle={m.sub} image={kind === "case_study" ? "/img/hero-casestudies.svg" : "/img/hero-portfolio.svg"} />
+      <PageHero eyebrow={m.label} title={m.title} subtitle={m.sub} image={kind === "case_study" ? "/img/hero-casestudies.svg" : "/img/hero-portfolio.svg"}>
+        {personal && (
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a className="btn btn-primary" href={personal} target="_blank" rel="noopener noreferrer">Rushikesh&rsquo;s personal portfolio ↗</a>
+            <Link className="btn btn-outline" href="/book-consultation">Book a Consultation</Link>
+          </div>
+        )}
+      </PageHero>
       <Breadcrumbs trail={[{ label: m.label }]} />
       <div className="container-x py-12">
         {!ps.length && <Empty title={`No ${m.label.toLowerCase()} published yet`} text="Add entries from the admin panel." />}
@@ -46,6 +56,7 @@ export async function ProjectDetail({ kind, slug }: { kind: K; slug: string }) {
     <>
       <PageHero eyebrow={m.label} title={d.title} subtitle={d.description} />
       <Breadcrumbs trail={[{ label: m.label, href: m.base }, { label: d.title }]} />
+      <JsonLd data={project(`${m.base}/${slug}`, d)} />
       <div className="container-x max-w-3xl space-y-8 py-12">
         {d.images?.[0] && <Visual src={d.images[0]} alt={d.title} eager className="w-full rounded-xl" />}
         {d.problem && <section><h2 className="h2 mb-2">Business problem</h2><RichText text={d.problem} /></section>}

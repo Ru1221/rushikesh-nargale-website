@@ -11,10 +11,11 @@ const CLIP: Record<string, string> = {
   "ai-automation": "17", "software-integration": "18", "custom-software": "19", "custom-apps": "20", "website-development": "21",
   "slide-automate": "16", "slide-chatbot": "01", "slide-voice": "02", "slide-agents": "03", "slide-estimation": "05", "slide-accounts": "09", "slide-software": "19", "slide-documents": "04",
   "case-policy": "04", "case-field": "20", "case-procurement": "16", "case-assets": "19", "case-hr": "11", "case-workstatus": "10", "case-invoice": "14", "case-zoho-crm": "12", "case-zoho-people": "10", "case-people": "10",
-  "project-news": "15", "project-n8n": "15", "project-remote": "18", "project-booking": "13", "project-leads": "12", "project-receptionist": "02",
+  "project-news": "17", "project-n8n": "15", "project-remote": "18", "project-booking": "13", "project-leads": "12", "project-receptionist": "02",
   "home-services": "22", "home-apps": "20", "home-problems": "17", "home-process": "16", "home-portfolio": "12", "home-tech": "18", "home-industries": "22",
   "industry-construction": "05", "industry-accounting": "09", "industry-services": "13", "industry-hr": "11", "industry-smb": "20", "industry-media": "15",
   "about-who": "22", "home-about": "22",
+  "hero-portfolio": "09", "hero-casestudies": "16", "hero-services": "22",
   "apps-hero": "20", "apps-portal": "20", "apps-more": "19",
 };
 

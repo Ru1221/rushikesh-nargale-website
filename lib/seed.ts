@@ -145,7 +145,7 @@ services.forEach(([slug, title, cat, short, full, items, tech, problem, related]
         { q: "Do you guarantee specific savings?", a: "No. Results depend on your processes and systems, so we agree measurable goals with you rather than promise outcomes." },
       ],
       related, ctaLabel: "Discuss this service", ctaHref: "/contact",
-      seoTitle: `${title} | RushiTech.AI`, metaDescription: short,
+      seoTitle: `${title} | RushiTech.AI`, metaDescription: `${short} By RushiTech.AI, Pune.`,
     },
     i,
     featuredSet.has(slug)
@@ -619,8 +619,8 @@ const hero = (id: string, eyebrow: string, title: string, subtitle: string, pl =
 });
 
 add("page", "home", {
-  title: "Home", seoTitle: "Smart Business Automation | RushiTech.AI",
-  metaDescription: "AI automation, business automation and software integration. Automate. Integrate. Innovate.", ogImage: "", showInNav: false,
+  title: "Home", seoTitle: "AI Automation & Software Development in Pune | RushiTech.AI",
+  metaDescription: "RushiTech.AI in Pune builds AI chatbots, voice agents, workflow automation, Tally and Zoho integrations, estimation tools and custom business software.", ogImage: "", showInNav: false,
   sections: [
     { id: "h1", type: "hero", items: [{"title":"Automate repetitive work","text":"Business processes that run themselves: data moves between your tools, reports build themselves and reminders go out on time.","image":"/img/slide-automate.svg","href":"/business-automation"},{"title":"AI chatbots","text":"Chatbots that answer questions from your own documents and hand over to your team when needed.","image":"/img/slide-chatbot.svg","href":"/ai-chatbots"},{"title":"AI voice agents","text":"Voice assistants that take routine calls, capture the details and pass them to your systems.","image":"/img/slide-voice.svg","href":"/ai-voice-agents"},{"title":"AI agents","text":"Agents that use your email, calendar, CRM and sheets to complete multi-step tasks, with a person in control.","image":"/img/slide-agents.svg","href":"/ai-agents"},{"title":"Estimation and tenders","text":"Help with BOQ filling, quantity checks, quotations and finding and tracking the right tenders.","image":"/img/slide-estimation.svg","href":"/ai-estimation"},{"title":"Accounts, Tally and Zoho","text":"Less double entry between Tally, Zoho and spreadsheets, with your accountants reviewing the results.","image":"/img/slide-accounts.svg","href":"/tally-integration"},{"title":"Custom software and dashboards","text":"Web applications, internal tools and dashboards built around how your team works.","image":"/img/slide-software.svg","href":"/custom-software"},{"title":"Document AI","text":"Read, extract and search your PDFs and documents, and ask questions with sources shown.","image":"/img/slide-documents.svg","href":"/document-ai"}], eyebrow: "Automate. Integrate. Innovate.", title: "SMART BUSINESS AUTOMATION",
       subtitle: "Automate business processes, reduce repetitive work, and improve operational efficiency with practical AI solutions.",

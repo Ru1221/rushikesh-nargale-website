@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { serviceNames } from "@/lib/helpers";
 import InquiryForm from "@/components/InquiryForm";
 import { Breadcrumbs, PageHero } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Book a Consultation", description: "Request a consultation to discuss your automation or software project." };
+export const generateMetadata = (): Promise<Metadata> => pageMeta({ path: "/book-consultation", title: "Book a Consultation", description: "Request a consultation about your automation or software project with RushiTech.AI. Choose a date, a time and how you want to be contacted." });
 
 export default async function Consultation() {
   const names = await serviceNames();

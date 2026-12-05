@@ -53,9 +53,10 @@ export default function GalleryWalk({ hero, stops, steps, version, frames }: { h
   useEffect(() => {
     const el = root.current!, cv = canvas.current!, box = view.current!;
     const ctx = cv.getContext("2d")!;
-    // reduced motion, data saver or a slow connection: jump between the room pictures, no walking frames
+    // reduced motion, data saver or a very slow connection: jump between the room pictures, no walking frames.
+    // "3g" does not count: browsers report it for a moment on good lines too while a far server is answering.
     const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches || !!net?.saveData || /2g|3g/.test(net?.effectiveType || "");
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches || !!net?.saveData || /2g/.test(net?.effectiveType || "");
     const small = Math.max(box.clientWidth, box.clientHeight * PICTURE) * Math.min(window.devicePixelRatio || 1, 2) <= 1000;
     let eager = false; // walking frames wait until the page has opened or the visitor starts to move
     const cache = new Map<string, HTMLImageElement>();
@@ -311,7 +312,7 @@ export default function GalleryWalk({ hero, stops, steps, version, frames }: { h
   useEffect(() => {
     const el = root.current!;
     const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-    const sparing = window.matchMedia("(prefers-reduced-motion: reduce)").matches || !!net?.saveData || /2g|3g/.test(net?.effectiveType || "");
+    const sparing = window.matchMedia("(prefers-reduced-motion: reduce)").matches || !!net?.saveData || /2g/.test(net?.effectiveType || "");
     let visible = true;
     const update = () => {
       el.querySelectorAll<HTMLVideoElement>("video.walk-screen").forEach((v) => {

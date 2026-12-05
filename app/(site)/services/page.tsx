@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { list } from "@/lib/content";
 import { Breadcrumbs, PageHero, ServiceCard } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Services", description: "AI automation, business automation, integrations and custom software." };
+export const generateMetadata = (): Promise<Metadata> => pageMeta({ path: "/services", title: "AI Automation & Software Development Services", description: "AI chatbots, voice agents, workflow automation, Tally and Zoho integration, estimation tools and custom software from RushiTech.AI in Pune, Maharashtra." });
 
 export default async function Services() {
   const [svcs, cats] = await Promise.all([list("service"), list("category")]);

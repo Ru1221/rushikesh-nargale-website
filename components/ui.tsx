@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { mapPhotos } from "@/lib/photos";
 import Visual from "@/components/Visual";
+import JsonLd from "@/components/JsonLd";
+import { breadcrumbs } from "@/lib/schema";
 
 export function PageHero({ eyebrow, title, subtitle, image, children }: { eyebrow?: string; title: string; subtitle?: string; image?: string; children?: ReactNode }) {
   return (
@@ -63,6 +65,7 @@ export function Tag({ children }: { children: ReactNode }) {
 export function Breadcrumbs({ trail }: { trail: { label: string; href?: string }[] }) {
   return (
     <nav aria-label="Breadcrumb" className="border-b border-slate-200 bg-slate-50">
+      <JsonLd data={breadcrumbs(trail)} />
       <ol className="container-x flex flex-wrap items-center gap-2 py-3 text-sm text-slate-600">
         <li><Link href="/" className="hover:text-brand">Home</Link></li>
         {trail.map((t, i) => (

@@ -6,7 +6,9 @@ import { currentAdmin } from "@/lib/auth";
 import { Sections, Faq } from "@/components/Sections";
 import { Breadcrumbs, PageHero, RichText, ServiceCard, Tag } from "@/components/ui";
 import Video from "@/components/Video";
-import { absUrl } from "@/lib/helpers";
+import { pageMeta } from "@/lib/seo";
+import JsonLd from "@/components/JsonLd";
+import { faqPage, service } from "@/lib/schema";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -14,21 +16,13 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params;
   const svc = await get("service", params.slug);
   if (svc) {
-    return {
-      title: svc.data.seoTitle ? { absolute: svc.data.seoTitle } : svc.data.title,
-      description: svc.data.metaDescription || svc.data.short,
-      alternates: { canonical: absUrl(`/${svc.slug}`) },
-      openGraph: { images: svc.data.hero ? [svc.data.hero] : undefined },
-    };
+    const d = svc.data;
+    return pageMeta({ path: `/${svc.slug}`, title: d.seoTitle || d.title, absolute: !!d.seoTitle, description: d.metaDescription || d.short, image: d.hero });
   }
   const page = await get("page", params.slug);
   if (!page) return { title: "Not found", robots: { index: false } };
-  return {
-    title: page.data.seoTitle ? { absolute: page.data.seoTitle } : page.data.title,
-    description: page.data.metaDescription,
-    alternates: { canonical: absUrl(`/${page.slug}`) },
-    openGraph: { images: page.data.ogImage ? [page.data.ogImage] : undefined },
-  };
+  const d = page.data;
+  return pageMeta({ path: `/${page.slug}`, title: d.seoTitle || d.title, absolute: !!d.seoTitle, description: d.metaDescription, image: d.ogImage });
 }
 
 export default async function DynamicPage(props: Props) {
@@ -62,6 +56,8 @@ async function ServicePage({ svc }: { svc: Awaited<ReturnType<typeof get>> & {} 
         <Link href={d.ctaHref || "/contact"} className="btn btn-primary mt-6">{d.ctaLabel || "Contact Us"}</Link>
       </PageHero>
       <Breadcrumbs trail={[{ label: "Services", href: "/services" }, { label: d.title }]} />
+      <JsonLd data={service(svc.slug, d)} />
+      {d.faqs?.length > 0 && <JsonLd data={faqPage(d.faqs)} />}
       <div className="container-x grid gap-10 py-12 lg:grid-cols-3">
         <div className="space-y-10 lg:col-span-2">
           <RichText text={d.full} />

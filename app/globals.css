@@ -101,7 +101,7 @@ h1 { letter-spacing: -0.035em; }
 
 .live.live-flat { aspect-ratio: 960 / 520; background: linear-gradient(160deg, #3a2a1b, #19130e); }
 .live-flat .live-drift { animation: none; }
-.live-flat .live-drift > video { left: 5%; top: 9%; width: 90%; height: 91%; object-fit: cover; object-position: top; border-radius: 10px 10px 0 0; box-shadow: 0 0 0 5px #0d0a07, 0 18px 34px rgba(0,0,0,.55); filter: none; }
+.live-flat .live-drift > video { left: 4%; top: 8%; width: 92%; height: 83.5%; object-fit: contain; background: #f4f5fb; border-radius: 8px; box-shadow: 0 0 0 5px #0d0a07, 0 18px 34px rgba(0,0,0,.55); filter: none; }
 .live-flat .live-tag { top: auto; bottom: 8px; left: auto; right: 8px; }
 
 /* ---------- the public pages share the warm dark look of the office (the admin stays light) ---------- */

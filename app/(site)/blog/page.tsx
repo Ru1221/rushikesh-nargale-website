@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { list } from "@/lib/content";
 import { Breadcrumbs, PageHero, Empty, Tag } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Blog and Insights", description: "Articles on AI, automation and software integration." };
+export const generateMetadata = (): Promise<Metadata> => pageMeta({ path: "/blog", title: "Blog: AI and Automation Guides", description: "Practical articles on AI, workflow automation, estimation and software integration for businesses." });
 
 const PER = 9;
 

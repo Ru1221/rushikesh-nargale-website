@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { preload } from "react-dom";
+import { pageMeta } from "@/lib/seo";
 import { getAny } from "@/lib/content";
 import { list } from "@/lib/content";
 import { Sections } from "@/components/Sections";
@@ -8,7 +10,7 @@ import type { Section } from "@/lib/types";
 
 export async function generateMetadata(): Promise<Metadata> {
   const p = (await list("page")).find((x) => x.slug === "home");
-  return { title: { absolute: p?.data.seoTitle || "Smart Business Automation" }, description: p?.data.metaDescription };
+  return pageMeta({ path: "/", absolute: true, title: p?.data.seoTitle || "Smart Business Automation", description: p?.data.metaDescription, image: p?.data.ogImage });
 }
 
 export default async function Home() {
@@ -18,6 +20,7 @@ export default async function Home() {
   const hero = sections.find((s) => s.type === "hero" && !s.compact && !s.hidden);
   if (!hero) return <Sections sections={sections} />;
   const [services, categories] = await Promise.all([list("service"), list("category")]);
+  preload(`/gallery/stop-0.webp?v=${GALLERY_VERSION}`, { as: "image", fetchPriority: "high" }); // the first room appears sooner
   return (
     <>
       <GalleryWalk

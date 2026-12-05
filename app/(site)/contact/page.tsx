@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { list, settings } from "@/lib/content";
 import { serviceNames } from "@/lib/helpers";
 import InquiryForm from "@/components/InquiryForm";
 import { Breadcrumbs, PageHero } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Contact Us", description: "Send an enquiry or contact the team directly." };
+export const generateMetadata = (): Promise<Metadata> => pageMeta({ path: "/contact", title: "Contact Us in Pune", description: "Contact RushiTech.AI in Pune, Maharashtra for AI automation, software integration, Tally and Zoho work, by email, phone or the enquiry form." });
 
 export default async function Contact() {
   const [team, names, s] = await Promise.all([list("team"), serviceNames(), settings()]);

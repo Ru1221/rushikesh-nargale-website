@@ -1,10 +1,11 @@
 import Visual from "@/components/Visual";
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { list } from "@/lib/content";
 import { Breadcrumbs, PageHero, Empty } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Industries We Serve", description: "Automation and software solutions for different industries." };
+export const generateMetadata = (): Promise<Metadata> => pageMeta({ path: "/industries", title: "Industries We Serve", description: "AI automation and software for construction, accounting, professional services, HR, small businesses and media." });
 
 export default async function Industries() {
   const [inds, svcs] = await Promise.all([list("industry"), list("service")]);

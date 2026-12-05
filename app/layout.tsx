@@ -15,6 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(absUrl()),
     title: { default: s.seo.title, template: `%s | ${s.general.siteName}` },
     description: s.seo.description,
+    verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
     icons: s.general.favicon ? { icon: s.general.favicon } : undefined,
     openGraph: { type: "website", siteName: s.general.siteName, images: s.seo.ogImage ? [s.seo.ogImage] : undefined },
   };

@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { list } from "@/lib/content";
+import JsonLd from "@/components/JsonLd";
+import { faqPage } from "@/lib/schema";
 import { Faq } from "@/components/Sections";
 import { Breadcrumbs, PageHero, Empty, SectionHead } from "@/components/ui";
 
-export const metadata: Metadata = { title: "FAQ", description: "Frequently asked questions about our services and process." };
+export const generateMetadata = (): Promise<Metadata> => pageMeta({ path: "/faq", title: "FAQ: AI Automation Questions Answered", description: "Answers on how projects start, pricing and timelines, integrations, data security and support at RushiTech.AI, Pune." });
 
 const GROUP_IMG: Record<string, { image: string; intro: string }> = {
   General: { image: "/img/faq-general.svg", intro: "About us, how projects start and what to expect." },
@@ -19,6 +22,7 @@ export default async function FaqPage() {
     <>
       <PageHero eyebrow="FAQ" title="Frequently asked questions" subtitle="Quick answers about how we work." image="/img/hero-faq.svg" />
       <Breadcrumbs trail={[{ label: "FAQ" }]} />
+      {faqs.length > 0 && <JsonLd data={faqPage(faqs.map((f) => f.data as any))} />}
       <div className="container-x space-y-14 py-12">
         {!faqs.length && <Empty title="No FAQs published yet" />}
         {groups.map((g) => (

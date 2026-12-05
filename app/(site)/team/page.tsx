@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { list } from "@/lib/content";
 import { Breadcrumbs, PageHero, RichText, Tag, Empty } from "@/components/ui";
 import Avatar from "@/components/Avatar";
 
-export const metadata: Metadata = { title: "Our Team", description: "Meet the team behind the automation and software solutions." };
+export const generateMetadata = (): Promise<Metadata> => pageMeta({ path: "/team", title: "Our Team: Rushikesh and Rutuja Nargale", description: "Meet Rushikesh Nargale (AI automation and software integration) and Rutuja Nargale (accounts, Tally and Zoho Books) of RushiTech.AI, Pune." });
 
 const tel = (p: string) => `tel:${p.replace(/[^\d+]/g, "")}`;
 const line = (e: any) => [e.title, e.place, e.period].filter(Boolean).join(", ");
