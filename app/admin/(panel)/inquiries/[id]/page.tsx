@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { q } from "@/lib/db";
+import { timeIST } from "@/lib/time";
 import { deleteInquiry, updateInquiry } from "@/app/admin/actions";
 
 export const metadata = { title: "Inquiry" };
@@ -20,7 +21,7 @@ export default async function Inquiry(
     ["Reference", r.reference], ["Type", r.type], ["Name", r.full_name], ["Email", r.email], ["Phone", r.phone], ["Company", r.company], ["Job title", r.job_title],
     ["Service", r.service], ["Other service", r.other_service], ["Current tools", r.current_tools], ["Budget", r.budget], ["Timeline", r.timeline],
     ["Preferred contact method", r.contact_method], ["Preferred team contact", r.team_contact], ["Preferred time", r.preferred_time],
-    ["Consent to contact", r.consent ? "Yes" : "No"], ["Email notification", r.email_status], ["Received", new Date(r.created_at).toLocaleString("en-IN")],
+    ["Consent to contact", r.consent ? "Yes" : "No"], ["Email notification", r.email_status], ["Received", timeIST(r.created_at)],
   ];
   return (
     <div className="max-w-4xl space-y-6">
@@ -48,7 +49,7 @@ export default async function Inquiry(
           <div className="rounded-xl bg-white p-5 shadow-sm">
             <h2 className="mb-2 font-semibold">Internal notes</h2>
             {notes.length === 0 && <p className="text-sm text-slate-500">No notes yet.</p>}
-            <ul className="space-y-3 text-sm">{notes.map((n: any) => <li key={n.id}><p className="whitespace-pre-wrap">{n.note}</p><p className="text-xs text-slate-500">{n.author} · {new Date(n.created_at).toLocaleString("en-IN")}</p></li>)}</ul>
+            <ul className="space-y-3 text-sm">{notes.map((n: any) => <li key={n.id}><p className="whitespace-pre-wrap">{n.note}</p><p className="text-xs text-slate-500">{n.author} · {timeIST(n.created_at)}</p></li>)}</ul>
           </div>
           {r.archived && (
             <form action={deleteInquiry.bind(null, id)}><button data-confirm="Permanently delete this archived inquiry?" className="btn btn-outline-dark text-red-600">Delete permanently</button></form>

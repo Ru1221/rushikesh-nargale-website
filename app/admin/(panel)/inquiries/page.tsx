@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { hasDb, q } from "@/lib/db";
+import { timeIST } from "@/lib/time";
 
 export const metadata = { title: "Inquiries" };
 const STATUSES = ["New", "Contacted", "Discussion Scheduled", "Proposal Sent", "Won", "Lost", "Archived"];
@@ -44,8 +45,8 @@ export default async function Inquiries(props: { searchParams: Promise<Record<st
                 <td className="p-3"><Link className="text-brand hover:underline" href={`/admin/inquiries/${r.id}`}>{r.reference}</Link></td>
                 <td className="p-3">{r.full_name}<br /><span className="text-xs text-slate-500">{r.company || r.email}</span></td>
                 <td className="p-3">{r.service || "—"} <span className="text-xs text-slate-400">({r.type})</span></td>
-                <td className="p-3">{r.status}</td><td className="p-3">{r.priority}</td>
-                <td className="p-3 text-slate-500">{new Date(r.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</td>
+                <td className="p-3"><span className="admin-badge">{r.status}</span></td><td className="p-3">{r.priority}</td>
+                <td className="p-3 text-slate-500">{timeIST(r.created_at)}</td>
               </tr>
             ))}
           </tbody>

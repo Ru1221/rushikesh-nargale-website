@@ -13,7 +13,7 @@ function T({ n, l, v, area }: { n: string; l: string; v?: string; area?: boolean
 export default async function Settings(props: { searchParams: Promise<{ saved?: string }> }) {
   const searchParams = await props.searchParams;
   const s = await settings();
-  const mail = !!(process.env.RESEND_API_KEY && process.env.MAIL_FROM);
+  const mail = process.env.MAIL_SCRIPT_URL ? "Google script" : process.env.RESEND_API_KEY && process.env.MAIL_FROM ? "Resend" : "";
   return (
     <div className="max-w-3xl space-y-6">
       <h1 className="text-2xl font-bold text-navy-900">Website settings</h1>
@@ -41,7 +41,7 @@ export default async function Settings(props: { searchParams: Promise<{ saved?: 
           <T n="adminEmail" l="Notify (administrator)" v={s.notifications.adminEmail} /><div />
           <T n="rushikeshEmail" l="Rushikesh preferred-contact email" v={s.notifications.rushikesh} /><T n="rutujaEmail" l="Rutuja preferred-contact email" v={s.notifications.rutuja} />
           <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="sendConfirmation" defaultChecked={s.notifications.sendConfirmation} />Send a confirmation email to the customer</label>
-          <p className="text-sm sm:col-span-2">Email provider status: <strong className={mail ? "text-green-700" : "text-amber-700"}>{mail ? "configured (Resend)" : "not configured — inquiries are saved but no emails are sent"}</strong></p>
+          <p className="text-sm sm:col-span-2">Email provider status: <strong className={mail ? "text-green-700" : "text-amber-700"}>{mail ? `configured (${mail})` : "not configured — inquiries are saved but no emails are sent"}</strong></p>
         </fieldset>
         <button className="btn btn-primary" disabled={!hasDb}>Save settings</button>
       </form>
