@@ -1,30 +1,40 @@
 /**
- * Sends the website's enquiry emails from your own Gmail. Free, no domain needed.
+ * Emails the website's enquiries to the team from your own Gmail. Free, no domain needed.
  *
- * 1. script.google.com > New project, paste this file, Save.
- * 2. Project Settings > Script properties: add MAIL_SECRET with a long random text of your choice.
- * 3. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone. Deploy and allow access.
- * 4. In Render > Environment add MAIL_SCRIPT_URL (the web app URL) and MAIL_SCRIPT_SECRET (the same text).
+ * It can only write to the addresses below (the account that owns the script, plus TEAM) and stops
+ * after DAILY_LIMIT messages a day, so the address of the web app is of little use to anyone else.
+ * Keep that address private all the same: put it only in Render as MAIL_SCRIPT_URL.
+ *
+ * script.google.com > New project, paste, Save, then Deploy > New deployment > Web app
+ * (Execute as: Me, Who has access: Anyone) and allow access.
  */
+var TEAM = ['rutujanargale2@gmail.com'];
+var DAILY_LIMIT = 50;
+
 function doPost(e) {
   try {
     var data = JSON.parse(e.postData.contents);
-    var secret = PropertiesService.getScriptProperties().getProperty('MAIL_SECRET');
-    if (!secret || data.secret !== secret) return reply({ ok: false, error: 'not allowed' });
+    var allowed = [Session.getEffectiveUser().getEmail()].concat(TEAM).map(function (a) { return a.toLowerCase(); });
+    var to = [].concat(data.to).map(function (a) { return String(a).trim().toLowerCase(); }).filter(function (a) { return allowed.indexOf(a) >= 0; });
+    if (!to.length) return reply({ ok: false, error: 'address not allowed' });
+    if (!data.subject || !data.text) return reply({ ok: false, error: 'missing fields' });
 
-    var to = [].concat(data.to).filter(String).slice(0, 5).join(',');
-    if (!to || !data.subject || !data.text) return reply({ ok: false, error: 'missing fields' });
+    var cache = CacheService.getScriptCache();
+    var key = 'sent-' + new Date().toISOString().slice(0, 10);
+    var count = Number(cache.get(key) || 0);
+    if (count >= DAILY_LIMIT) return reply({ ok: false, error: 'daily limit reached' });
+    cache.put(key, String(count + 1), 21600);
 
     var options = { name: 'RushiTech.AI website' };
-    if (data.replyTo) options.replyTo = String(data.replyTo);
-    MailApp.sendEmail(to, String(data.subject).slice(0, 200), String(data.text).slice(0, 10000), options);
+    if (data.replyTo) options.replyTo = String(data.replyTo).slice(0, 200);
+    MailApp.sendEmail(to.join(','), String(data.subject).slice(0, 200), String(data.text).slice(0, 10000), options);
     return reply({ ok: true });
   } catch (err) {
     return reply({ ok: false, error: String(err) });
   }
 }
 
-/** Run this once from the editor to grant the permission and check that mail arrives. */
+/** Run once from the editor to grant the permission and check that mail arrives. */
 function test() {
   MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Website mail test', 'Mail from Apps Script works.');
 }

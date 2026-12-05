@@ -2,19 +2,18 @@ type Mail = { to: string | string[]; subject: string; text: string; replyTo?: st
 export type MailStatus = "sent" | "not_configured" | "failed";
 
 /**
- * Sends email through your Google Apps Script (scripts/google-mail) when MAIL_SCRIPT_URL and
- * MAIL_SCRIPT_SECRET are set, otherwise through Resend when RESEND_API_KEY and MAIL_FROM are set.
+ * Sends email through your Google Apps Script (scripts/google-mail) when MAIL_SCRIPT_URL is
+ * set (it only writes to the team), otherwise through Resend when RESEND_API_KEY and MAIL_FROM are set.
  * Returns a status string; never throws.
  */
 export async function sendMail(opts: Mail): Promise<MailStatus> {
   const script = process.env.MAIL_SCRIPT_URL;
-  const secret = process.env.MAIL_SCRIPT_SECRET;
   try {
-    if (script && secret) {
+    if (script) {
       const res = await fetch(script, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ secret, ...opts }),
+        body: JSON.stringify(opts),
         signal: AbortSignal.timeout(15000),
       });
       // the script answers 200 even when it refuses, so read what it says
