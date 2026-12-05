@@ -74,8 +74,10 @@ export async function submitInquiry(_prev: FormState, fd: FormData): Promise<For
     if (s.adminEmail) to.add(s.adminEmail);
     if (d.team_contact === "Rushikesh" && s.rushikesh) to.add(s.rushikesh);
     if (d.team_contact === "Rutuja" && s.rutuja) to.add(s.rutuja);
-    const body = `New ${d.type} enquiry ${reference}\n\nName: ${d.full_name}\nEmail: ${d.email}\nPhone: ${d.phone}\nCompany: ${d.company}\nService: ${d.service || d.other_service}\nPreferred contact: ${d.team_contact}\n\n${d.message}`;
-    const status = to.size ? await sendMail({ to: [...to], subject: `New enquiry ${reference}`, text: body, replyTo: d.email }) : "not_configured";
+    const body = `New ${d.type} enquiry ${reference}\n\nName: ${d.full_name}\nEmail: ${d.email}\nPhone: ${d.phone}\nCompany: ${d.company}\nService: ${d.service || d.other_service}\nPreferred team contact: ${d.team_contact}\nPreferred contact method: ${d.contact_method || "No preference"}\nPreferred date / time: ${d.preferred_time || "-"}\n\n${d.message}`;
+    // One message per recipient: if the mail service refuses one address, the others still get theirs.
+    const results = await Promise.all([...to].map((address) => sendMail({ to: address, subject: `New ${d.type} enquiry ${reference}`, text: body, replyTo: d.email })));
+    const status = !results.length ? "not_configured" : results.includes("sent") ? "sent" : results[0];
     if (s.sendConfirmation && status === "sent") {
       await sendMail({ to: d.email, subject: `We received your enquiry (${reference})`, text: `Hi ${d.full_name},\n\nThank you for contacting us. Your reference is ${reference}. We will get back to you soon.\n\nRushikesh Nargale` });
     }
