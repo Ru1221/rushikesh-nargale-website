@@ -626,8 +626,13 @@ add("page", "home", {
       subtitle: "Automate business processes, reduce repetitive work, and improve operational efficiency with practical AI solutions.",
       primaryLabel: "Explore Services", primaryHref: "/services", secondaryLabel: "Contact Us", secondaryHref: "/contact", image: "", video: "" },
     { id: "h2", type: "text_image", heading: "About RushiTech.AI",
-      body: "Rushikesh Nargale is an AI automation specialist focused on business automation and software integration. We design practical solutions that remove repetitive work and connect the tools your business already uses.\n\nFrom AI chatbots and voice agents to Tally and Zoho integrations, estimation tools and custom dashboards, we build around the way your team already works.",
+      body: "RushiTech.AI is a Pune-based AI automation and software integration company led by Rushikesh Nargale. We design practical solutions that remove repetitive work and connect the tools your business already uses.\n\nFrom AI chatbots and voice agents to Tally and Zoho integrations, estimation tools and custom dashboards, we build around the way your team already works.",
       image: "/img/home-about.svg", imageSide: "right", ctaLabel: "More about us", ctaHref: "/about" },
+    { id: "h2s", type: "stats", heading: "The company at a glance", items: [
+      { value: "20", label: "Services across AI, automation, accounts and software" },
+      { value: "2", label: "Locations: Pune and Tuljapur, Maharashtra" },
+      { value: "30 days", label: "Warranty on defects after go-live" },
+    ] },
     { id: "h3", type: "service_cards", image: "/img/home-services.svg", heading: "Featured services", intro: "Practical automation and software solutions for your business.", mode: "featured", limit: 6 },
     { id: "h3b", type: "portfolio_cards", heading: "Custom business apps we have built", intro: "Internal apps and dashboards for policy questions, procurement, field reporting, assets, HR, Zoho and a Tally dashboard for the director, all in one portal.", image: "/img/home-apps.svg", kind: "case_study", limit: 3 },
     { id: "h4", type: "feature_list", intro: "The everyday problems we are usually asked to fix.", image: "/img/home-problems.svg", heading: "Problems we solve", items: [
@@ -653,30 +658,44 @@ add("page", "home", {
 }, 0);
 
 add("page", "about", {
-  title: "About Us", seoTitle: "About | RushiTech.AI", metaDescription: "AI automation and software integration for businesses.", ogImage: "", showInNav: true,
+  title: "About Us", seoTitle: "About RushiTech.AI | AI Automation Company in Pune", metaDescription: "RushiTech.AI is a Pune-based AI automation and software integration company led by Rushikesh Nargale. What we do, how we work and who you will work with.", ogImage: "", showInNav: true,
   sections: [
-    hero("a1", "About", "About Rushikesh Nargale", "AI automation, business automation and software integration.", "Contact Us", "/contact"),
-    { id: "a2", type: "text_image", imageSide: "right", image: "/img/about-who.svg", imageAlt: "Team collaborating on automation projects", heading: "Who we are", body: "Rushikesh Nargale is an AI Automation Specialist working across business automation and software integration. He holds a B.Tech in Artificial Intelligence from Terna Engineering College (2022–2026) and has worked as an AI Automation Developer associated with Worship Earth Foundation.\n\nWith Rutuja Nargale, the team helps businesses build practical automation and software solutions." },
-    { id: "a2b", type: "feature_list", image: "/img/about-trust.svg", heading: "Work you can look at", intro: "We show real, working examples instead of promises. Client names and details stay confidential.", items: [
-      { title: "8 custom business apps", text: "Policy assistant, procurement, field reporting, asset tracking, HR, work status, staff directory and an invoice view." },
-      { title: "Dashboards on your data", text: "Zoho CRM and Zoho People dashboards, and a Tally dashboard for the director." },
-      { title: "One secure portal", text: "Apps and Zoho tools opened from a single page with access limited to the right people." },
-      { title: "Walkthroughs on request", text: "Ask for a walkthrough of similar work during a consultation." },
+    hero("a1", "About the company", "About RushiTech.AI", "A Pune-based AI automation and software integration company. We remove repetitive work and connect the tools your business already uses.", "Book a Consultation", "/book-consultation"),
+    { id: "a1s", type: "stats", heading: "At a glance", items: [
+      { value: "20", label: "Services across AI, automation, accounts and software" },
+      { value: "2", label: "Locations: Pune and Tuljapur, Maharashtra" },
+      { value: "30 days", label: "Warranty on defects after go-live" },
+    ] },
+    { id: "a2", type: "text_image", imageSide: "right", image: "/img/about-who.svg", imageAlt: "RushiTech.AI demo screens", heading: "Who we are", body: "RushiTech.AI is a small, hands-on technology company led by Rushikesh Nargale, an AI Automation Specialist with a B.Tech in Artificial Intelligence. Rutuja Nargale, our Manager, brings accounting experience with Tally, Zoho Books, Xero and Excel.\n\nBecause we are a small team, the people who understand your problem are the same people who build the solution. We work with businesses that want practical results: less manual entry, fewer missed follow-ups and information that moves between systems on its own." },
+    { id: "a2w", type: "feature_list", heading: "What we do", intro: "Six areas we work in.", items: [
+      { title: "AI agents and chatbots", text: "Assistants for chat and voice that answer from your own information and hand over to people." },
+      { title: "Business process automation", text: "Workflows for approvals, follow-ups, reminders and reporting." },
+      { title: "Accounts, Tally and Zoho", text: "Less double entry between accounting software, spreadsheets and other tools." },
+      { title: "Estimation and tenders", text: "Help with BOQ filling, quantity checks, quotations and tracking tenders." },
+      { title: "HR and sales automation", text: "Screening, onboarding, lead capture and timely follow-up." },
+      { title: "Custom software and websites", text: "Internal apps, dashboards and websites built around how your team works." },
+    ] },
+    { id: "a2b", type: "feature_list", image: "/img/about-trust.svg", heading: "See before you decide", intro: "We prefer showing to promising.", items: [
+      { title: "Working demos", text: "Short demonstrations with sample data for the services we offer." },
+      { title: "AI Digital Office", text: "A 360 degree view of how AI agents could work together, linked from our home page." },
+      { title: "A walkthrough for your case", text: "Ask for a walkthrough of a similar solution during a consultation." },
+      { title: "Confidentiality", text: "Client names and business details are not published without permission." },
     ] },
     { id: "a3", type: "feature_list", intro: "What guides the way we work.", image: "/img/about-values.svg", heading: "Mission, vision and values", items: [
       { title: "Mission", text: "Help businesses reduce repetitive work with practical, reliable automation." },
       { title: "Vision", text: "Business software that works together and lets people focus on higher-value work." },
       { title: "Values", text: "Clear communication, honest scoping, and solutions that fit how you actually work." },
     ] },
-    { id: "a4", type: "feature_list", intro: "The kinds of problems we are most often asked to solve.", image: "/img/about-problems.svg", heading: "Business problems we solve", items: [
-      { title: "Manual, repetitive tasks", text: "Data entry, copying and routine communication." },
-      { title: "Disconnected tools", text: "Systems that need integrating through APIs and workflows." },
-      { title: "Document-heavy work", text: "Reading, extracting and searching PDFs and spreadsheets." },
+    { id: "a4", type: "feature_list", intro: "How we try to keep your work safe.", heading: "Your data and control", items: [
+      { title: "Only the access needed", text: "We ask for the access a workflow needs, and agree it with you first." },
+      { title: "People approve", text: "Important actions and results are reviewed by your authorised people." },
+      { title: "Honest limits", text: "AI can make mistakes. We say what it can and cannot do, and we do not guarantee savings." },
+      { title: "Handover with notes", text: "You get the solution documented, and your team is walked through it." },
     ] },
-    { id: "a5", type: "rich_text", heading: "Our approach to software integration", body: "We start from the workflow, not the tool. We map how information moves today, decide what to automate or connect, and build in small, testable steps so your team can see progress and give feedback." },
-    { id: "a6", type: "process_steps", intro: "How a project moves from first conversation to handover.", image: "/img/about-process.svg", heading: "Project delivery process", items: stdProcess },
-    { id: "a7", type: "team_cards", image: "/img/about-team.svg", heading: "The team", limit: 4 },
-    { id: "a8", type: "cta_banner", heading: "Let's talk about your project", text: "", label: "Contact Us", href: "/contact" },
+    { id: "a6", type: "process_steps", intro: "How a project moves from first conversation to handover.", image: "/img/about-process.svg", heading: "How we work", items: stdProcess },
+    { id: "a7", type: "team_cards", image: "/img/about-team.svg", heading: "The people you will work with", limit: 4 },
+    { id: "a9", type: "rich_text", heading: "Where we are", body: "Main location: Pune, Maharashtra. Second address: Tuljapur, Maharashtra.\n\nEmail rushikeshnargale11@gmail.com or call +91 8668379629. You can also send the enquiry form and tell us the time that suits you." },
+    { id: "a8", type: "cta_banner", heading: "Let's talk about your project", text: "Tell us the task that takes your team the most time.", label: "Book a Consultation", href: "/book-consultation" },
   ],
 }, 1);
 
