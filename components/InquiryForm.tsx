@@ -28,7 +28,7 @@ function Field({ name, label, error, required, children }: { name: string; label
 
 const initial: FormState = { ok: false, message: "" };
 
-export default function InquiryForm({ type, services }: { type: "contact" | "consultation"; services: string[] }) {
+export default function InquiryForm({ type, services, message }: { type: "contact" | "consultation"; services: string[]; message?: string }) {
   const [state, action] = useActionState(submitInquiry, initial);
   const [ts] = useState(() => Date.now());
   const e = state.errors || {};
@@ -71,7 +71,7 @@ export default function InquiryForm({ type, services }: { type: "contact" | "con
       </div>
 
       <Field name="message" label={consult ? "Project details" : "Project description"} required error={e.message}>
-        <textarea {...f("message")} rows={5} required />
+        <textarea {...f("message")} rows={5} required defaultValue={message} />
       </Field>
 
       {!consult && (

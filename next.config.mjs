@@ -18,7 +18,7 @@ const nextConfig = {
   async headers() {
     // pictures and recordings carry a version in their address, so browsers may keep them for a long time
     const keep = [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }];
-    return [{ source: "/:path*", headers }, ...["gallery", "office", "brand"].map((dir) => ({ source: `/${dir}/:file*`, headers: keep }))];
+    return [{ source: "/:path*", headers }, ...["gallery", "office", "office-ai", "brand"].map((dir) => ({ source: `/${dir}/:file*`, headers: keep }))];
   },
 };
 

@@ -27,7 +27,7 @@ function refresh() {
   revalidatePath("/", "layout");
 }
 
-const RESERVED = new Set(["admin", "api", "services", "team", "contact", "book-consultation", "faq", "industries", "portfolio", "case-studies", "blog", "media", "sitemap.xml", "robots.txt", "home", "_next"]);
+const RESERVED = new Set(["admin", "api", "office", "services", "team", "contact", "book-consultation", "faq", "industries", "portfolio", "case-studies", "blog", "media", "sitemap.xml", "robots.txt", "home", "_next"]);
 
 function slugify(s: string) {
   return s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "item";
