@@ -1,0 +1,37 @@
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { background: radial-gradient(1200px 700px at 50% 20%, #1c2a4d, #070c19 75%); color: #fff; font: 15px/1.45 "Segoe UI", system-ui, sans-serif; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#scene { touch-action: none; cursor: grab; }
+#scene.drag { cursor: grabbing; }
+#wires { pointer-events: none; }
+#labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.tag { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 3px; pointer-events: auto; cursor: pointer; background: none; border: 0; padding: 0; font: inherit; color: #fff; }
+.tag span { white-space: nowrap; border-radius: 999px; background: rgba(9, 20, 44, .88); border: 1px solid rgba(90, 235, 255, .6); padding: 2px 10px; font-size: 12px; font-weight: 700; }
+.tag:hover span, .tag:focus-visible span, .tag.on span { background: #0b5cff; }
+.tag img { width: 44px; height: 44px; border-radius: 999px; object-fit: cover; object-position: top; border: 3px solid #ffbc50; background: #fff; box-shadow: 0 6px 16px rgba(0, 0, 0, .6); }
+header { position: fixed; z-index: 5; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; pointer-events: none; }
+header > * { pointer-events: auto; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-weight: 800; }
+.brand img { height: 46px; border-radius: 10px; background: #fff; padding: 3px; }
+.tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.tools button, .book { font: inherit; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 8px 14px; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.tools button { background: rgba(9, 20, 44, .8); border: 1px solid rgba(255, 255, 255, .25); color: #fff; }
+.tools button[aria-pressed="false"] { opacity: .55; }
+.book { background: linear-gradient(135deg, #0b5cff, #7a3cff); color: #fff; border: 0; display: inline-block; }
+#card { position: fixed; z-index: 6; left: 50%; bottom: 46px; transform: translateX(-50%); width: min(360px, calc(100vw - 28px)); border-radius: 18px; background: rgba(9, 20, 44, .96); border: 1px solid rgba(90, 235, 255, .55); box-shadow: 0 24px 50px rgba(0, 0, 0, .6); padding: 18px 20px; text-align: center; animation: pop .22s ease-out; }
+#card[hidden] { display: none; }
+#card h2 { font-size: 18px; margin: 0 22px 6px; }
+#card p { color: #cfe0ff; margin-bottom: 14px; }
+#close { position: absolute; right: 10px; top: 10px; background: none; border: 0; color: #9db4dc; font-size: 15px; cursor: pointer; }
+@keyframes pop { from { opacity: 0; translate: 0 12px; } }
+#hint { position: fixed; left: 0; right: 0; bottom: 12px; text-align: center; font-size: 12px; color: #9db4dc; pointer-events: none; }
+.msg { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; padding: 24px; }
+@media (max-width: 640px) {
+  .brand span { display: none; }
+  .tools button { padding: 8px 10px; }
+  .tag span { font-size: 8.5px; padding: 0 5px; }
+  .tag img { width: 26px; height: 26px; border-width: 2px; }
+  .tools { max-width: 230px; }
+  .tools button, .book { font-size: 12px; }
+}

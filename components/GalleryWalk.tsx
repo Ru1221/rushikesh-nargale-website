@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { OFFICE_URL } from "@/lib/office-url";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export interface Stop {
@@ -242,6 +243,7 @@ export default function GalleryWalk({ hero, stops, version }: { hero: WalkHero; 
                   {hero.primaryLabel && <Link href={hero.primaryHref || "/services"} className="btn btn-outline">{hero.primaryLabel}</Link>}
                   {hero.secondaryLabel && <Link href={hero.secondaryHref || "/contact"} className="walk-link">{hero.secondaryLabel}</Link>}
                 </div>
+                <a href={OFFICE_URL} className="walk-office">Click here to visit our AI Digital Office →</a>
               </>
             ) : (
               <>

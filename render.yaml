@@ -25,3 +25,12 @@ services:
         sync: false
       - key: MAIL_SCRIPT_URL
         sync: false
+
+  # the 3D AI office: a free static site with its own address
+  - type: web
+    name: rushitech-ai-office
+    runtime: static
+    rootDir: office-site
+    staticPublishPath: .
+    buildCommand: ""
+    autoDeploy: false
