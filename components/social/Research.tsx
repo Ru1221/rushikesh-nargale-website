@@ -4,6 +4,8 @@ import { useState, useTransition } from "react";
 import { checkRival, runResearch } from "@/app/social/planner-actions";
 import type { Rival } from "@/lib/social/research";
 
+const bold = (t: string) => t.split(/\*\*/).map((p, i) => (i % 2 ? <b key={i}>{p}</b> : p));
+
 /** Topic research with AI, and a one-click check of a competitor's public numbers. */
 export function TopicResearch() {
   const [topic, setTopic] = useState("");
@@ -20,7 +22,7 @@ export function TopicResearch() {
       {out && (
         <>
           <span className={`sp-pill ${out.live ? "green" : "amber"}`}>{out.live ? "Checked with Google Search" : "AI answer"}</span>
-          <pre className="whitespace-pre-wrap rounded-xl bg-slate-50 p-4 text-sm leading-relaxed" style={{ fontFamily: "inherit" }}>{out.text}</pre>
+          <div className="space-y-1 rounded-xl bg-slate-50 p-4 text-sm leading-relaxed">{out.text.split("\n").map((l, i) => { const t = l.trim(); if (!t) return <div key={i} className="h-2" />; if (/^#{1,4}\s/.test(t)) return <h3 key={i} className="pt-2 font-bold">{bold(t.replace(/^#+\s*/, ""))}</h3>; if (/^[*-]\s/.test(t)) return <p key={i} className="pl-4">• {bold(t.replace(/^[*-]\s+/, ""))}</p>; return <p key={i}>{bold(t)}</p>; })}</div>
           <Link href={`/social/compose?text=${encodeURIComponent(out.text.split("\n").find((l) => l.trim().length > 25) || topic)}`} className="text-sm text-cyan-700">Write a post from this →</Link>
         </>
       )}

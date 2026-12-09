@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { hasDb } from "@/lib/db";
 import { STAGES, SOURCES, allLeads, syncInquiries, type Lead } from "@/lib/social/crm";
-import { addLead, doneFollowUp, moveLead, pullLeads } from "../crm-actions";
+import { addLead, addSamples, clearSamples, doneFollowUp, moveLead, pullLeads } from "../crm-actions";
 import Icon from "@/components/social/Icon";
 import { timeIST } from "@/lib/time";
 
@@ -19,6 +19,7 @@ function Card({ l }: { l: Lead }) {
       <p>{[l.company, l.contact].filter(Boolean).join(" · ") || "No contact yet"}</p>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
         <span className="sp-pill">{SOURCES[l.source] || l.source}</span>
+        {l.ext_id.startsWith("sample-") && <span className="sp-pill amber">Sample</span>}
         {l.value > 0 && <span className="sp-pill green">₹{l.value.toLocaleString("en-IN")}</span>}
         {l.follow_up_at && <span className={`sp-pill ${overdue ? "red" : "amber"}`}>⏰ {timeIST(l.follow_up_at)}</span>}
       </div>
@@ -54,6 +55,13 @@ export default async function Leads(props: { searchParams: Promise<Record<string
       {sp.done && <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-800">{sp.done}</p>}
       {sp.error && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{sp.error}</p>}
 
+      {all.some((l) => l.ext_id.startsWith("sample-")) && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+          <span>Sample leads are showing (marked <b>Sample</b>). They are made-up names for demos, not real customers. Remove them before real use.</span>
+          <form action={clearSamples}><button className="btn btn-outline-dark !py-1.5 text-sm">Remove sample leads</button></form>
+        </div>
+      )}
+
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {([["Total leads", String(all.length), "users", ""], ["Open pipeline", `₹${pipeline.toLocaleString("en-IN")}`, "money", "violet"], ["Won", String(won), "check", "green"], ["Follow-ups due", String(due.length), "bell", "amber"]] as const).map(([label, v, ic, tone]) => (
           <div key={label} className="sp-card sp-stat"><span className={`sp-ico ${tone}`}><Icon name={ic} /></span><b>{v}</b><span>{label}</span></div>
@@ -78,6 +86,13 @@ export default async function Leads(props: { searchParams: Promise<Record<string
           );
         })}
       </section>
+
+      {!all.some((l) => l.ext_id.startsWith("sample-")) && (
+        <form action={addSamples} className="sp-card flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-slate-600">Want to see the pipeline full? Add sample leads for a demo. They are clearly marked <b>Sample</b> and can be removed in one click.</p>
+          <button className="btn btn-outline-dark">Load sample leads</button>
+        </form>
+      )}
 
       <details className="sp-card">
         <summary className="cursor-pointer font-semibold">➕ Add a lead by hand</summary>

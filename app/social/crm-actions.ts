@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { q } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
-import { STAGES, SOURCES, addEvent, followUpText, oneLead, pullInstagramComments, syncInquiries, upsertLead } from "@/lib/social/crm";
+import { STAGES, SOURCES, addEvent, followUpText, loadSamples, oneLead, pullInstagramComments, removeSamples, syncInquiries, upsertLead } from "@/lib/social/crm";
 
 export async function addLead(fd: FormData) {
   await requireAdmin();
@@ -72,4 +72,16 @@ export async function suggestFollowUp(id: number, channel: string, language: str
   await requireAdmin();
   const l = await oneLead(id);
   return l ? followUpText(l, channel, language) : "";
+}
+
+export async function addSamples() {
+  await requireAdmin();
+  const n = await loadSamples();
+  redirect(`/social/leads?done=${encodeURIComponent(n ? `${n} sample leads added. They are marked Sample.` : "Sample leads are already there.")}`);
+}
+
+export async function clearSamples() {
+  await requireAdmin();
+  await removeSamples();
+  redirect("/social/leads?done=Sample+leads+removed");
 }

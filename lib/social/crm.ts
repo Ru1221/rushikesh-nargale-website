@@ -104,3 +104,33 @@ export async function followUpText(l: Lead, channel: string, language: string): 
     ? `नमस्ते ${first}! RushiTech.AI कडून ऋषिकेश. तुमच्या AI automation च्या चौकशीबद्दल बोलायला आवडेल. १० मिनिटांचा कॉल कधी सोयीचा आहे? https://rushitech-ai.onrender.com/book-consultation`
     : `Hi ${first}, this is Rushikesh from RushiTech.AI. Thanks for your interest in AI automation. Would a quick 10 minute call this week suit you? You can pick a time here: https://rushitech-ai.onrender.com/book-consultation`;
 }
+
+/** Realistic-looking SAMPLE leads for demos. Every one is marked "Sample" and can be removed in one click. */
+const SAMPLES: { name: string; company: string; contact: string; source: string; stage: Stage; value: number; note: string; days: number | null }[] = [
+  { name: "Amit Deshmukh", company: "Deshmukh Traders", contact: "+91 98xxxxxx01", source: "instagram", stage: "New", value: 40000, note: "Commented OFFICE on the AI Office reel.", days: null },
+  { name: "Neha Kulkarni", company: "Kulkarni Clinic", contact: "neha@sample.example", source: "website", stage: "New", value: 60000, note: "Asked about appointment reminders on WhatsApp.", days: 1 },
+  { name: "Rahul Patil", company: "Patil Constructions", contact: "+91 98xxxxxx03", source: "linkedin", stage: "Contacted", value: 120000, note: "Wants tender tracking automation.", days: 0 },
+  { name: "Sneha Joshi", company: "Joshi Coaching Classes", contact: "@sneha.joshi.sample", source: "instagram", stage: "Contacted", value: 35000, note: "Interested in lead capture from Instagram.", days: 2 },
+  { name: "Vikram Shah", company: "Shah Logistics", contact: "vikram@sample.example", source: "website", stage: "Qualified", value: 150000, note: "Needs accounts and dispatch automation. Budget confirmed.", days: 1 },
+  { name: "Pooja Nair", company: "Nair Boutique", contact: "+91 98xxxxxx06", source: "facebook", stage: "Proposal", value: 55000, note: "Proposal sent for catalogue and order follow-up bot.", days: 3 },
+  { name: "Sandeep More", company: "More Agro Services", contact: "sandeep@sample.example", source: "referral", stage: "Won", value: 90000, note: "Started with a CRM and WhatsApp follow-up setup.", days: null },
+  { name: "Kavita Rane", company: "Rane Packaging", contact: "kavita@sample.example", source: "website", stage: "Lost", value: 70000, note: "Chose to wait until next quarter.", days: null },
+];
+
+export async function loadSamples(): Promise<number> {
+  let made = 0;
+  for (let i = 0; i < SAMPLES.length; i++) {
+    const x = SAMPLES[i];
+    const r = await q<{ id: number }>(
+      `insert into leads (name, contact, company, source, ext_id, stage, value, note, follow_up_at) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+       on conflict (source, ext_id) where ext_id <> '' do nothing returning id`,
+      [x.name, x.contact, x.company, x.source, `sample-${i}`, x.stage, x.value, `[Sample data] ${x.note}`, x.days === null ? null : new Date(Date.now() + x.days * 86400_000)],
+    );
+    if (r[0]) { made++; await addEvent(r[0].id, "created", `Sample lead (for demos), source ${SOURCES[x.source]}.`); if (x.stage !== "New") await addEvent(r[0].id, "stage", `Moved to ${x.stage}.`); }
+  }
+  return made;
+}
+
+export async function removeSamples() {
+  await q("delete from leads where ext_id like 'sample-%' or name = 'Demo Lead (test)'");
+}

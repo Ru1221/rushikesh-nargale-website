@@ -58,7 +58,7 @@ export default async function LeadPage(props: { params: Promise<{ id: string }>;
             <h2 className="mb-3 font-semibold">Timeline</h2>
             <ul className="space-y-3 text-sm">
               {events.map((e) => (
-                <li key={e.id} className="flex gap-3"><span>{ICON[e.kind] || "•"}</span><div><p>{e.body}</p><p className="text-xs text-slate-500">{timeIST(e.created_at)}</p></div></li>
+                <li key={e.id} className="flex gap-3"><span className="mt-1.5 inline-block h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: e.kind === "stage" ? "#7a3cff" : e.kind === "followup" ? "#12b76a" : "#0b5cff" }} /><div><p>{e.body}</p><p className="text-xs text-slate-500">{timeIST(e.created_at)}</p></div></li>
               ))}
               {events.length === 0 && <li className="text-slate-500">No activity yet.</li>}
             </ul>
