@@ -1,0 +1,122 @@
+import Link from "next/link";
+import { hasDb } from "@/lib/db";
+import { accounts } from "@/lib/social/store";
+import { insightsFor, type PostStat } from "@/lib/social/insights";
+import LineChart from "@/components/social/LineChart";
+
+export const metadata = { title: "Analytics" };
+export const dynamic = "force-dynamic";
+
+const NAMES: Record<string, string> = { linkedin: "LinkedIn", facebook: "Facebook", instagram: "Instagram" };
+const short = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" });
+const num = (n: number | null) => (n === null ? "–" : n.toLocaleString("en-IN"));
+
+export default async function Analytics(props: { searchParams: Promise<Record<string, string>> }) {
+  const sp = await props.searchParams;
+  if (!hasDb) return <p className="rounded-lg bg-amber-50 p-4 text-sm text-amber-900">Connect the database to use the Social panel.</p>;
+  const accs = (await accounts()).filter((a) => a.provider !== "linkedin");
+  const current = accs.find((a) => String(a.id) === sp.acc) || accs[0];
+  const data = current ? await insightsFor(current.id, sp.refresh === "1") : null;
+  const posts: PostStat[] = data?.posts || [];
+  const hasReach = posts.some((p) => p.reach !== null);
+  const total = (f: (p: PostStat) => number) => posts.reduce((a, p) => a + f(p), 0);
+  const best = [...posts].sort((a, b) => b.score - a.score).slice(0, 5);
+  const cards: [string, string][] = [
+    ["Posts checked", String(posts.length)],
+    [hasReach ? "Total reach" : "Total engagement", num(hasReach ? total((p) => p.reach || 0) : total((p) => p.engagement))],
+    ["Likes", num(total((p) => p.likes))],
+    ["Comments and shares", num(total((p) => p.comments + p.shares))],
+  ];
+  return (
+    <div className="max-w-5xl space-y-8">
+      <div>
+        <h1 className="text-2xl font-bold text-navy-900">Analytics</h1>
+        <p className="mt-1 text-sm text-slate-600">How your recent posts are doing. The numbers come straight from Facebook and Instagram, including posts made outside this panel.</p>
+      </div>
+
+      {accs.length === 0 && <p className="rounded-lg bg-amber-50 p-4 text-sm text-amber-900">Connect a Facebook Page or Instagram account first (Accounts page).</p>}
+
+      {accs.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          {accs.map((a) => (
+            <Link key={a.id} href={`/social/analytics?acc=${a.id}`} className={`btn !py-2 text-sm ${current?.id === a.id ? "btn-primary" : "btn-outline-dark"}`}>{NAMES[a.provider]}: {a.name}</Link>
+          ))}
+          {current && <Link href={`/social/analytics?acc=${current.id}&refresh=1`} className="text-sm text-cyan-700 underline">Refresh numbers</Link>}
+        </div>
+      )}
+
+      {data?.notes.map((n) => <p key={n} className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{n}</p>)}
+
+      {current && posts.length > 0 && (
+        <>
+          <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {cards.map(([label, v]) => (
+              <div key={label} className="rounded-xl bg-white p-5 shadow-sm"><p className="text-3xl font-bold text-navy-900">{v}</p><p className="text-sm text-slate-500">{label}</p></div>
+            ))}
+          </section>
+
+          <section className="rounded-xl bg-white p-5 shadow-sm">
+            <h2 className="mb-3 font-semibold">Performance of each post over time</h2>
+            <LineChart
+              series={[
+                ...(hasReach ? [{ name: "Reach", color: "#0ea5e9", points: posts.map((p) => ({ label: short(p.when), value: p.reach || 0 })) }] : []),
+                { name: "Engagement (likes, comments, shares)", color: "#f97316", points: posts.map((p) => ({ label: short(p.when), value: p.engagement })) },
+              ]}
+            />
+          </section>
+
+          {data && data.daily.length > 1 && (
+            <section className="rounded-xl bg-white p-5 shadow-sm">
+              <h2 className="mb-3 font-semibold">Account reach, last 30 days</h2>
+              <LineChart series={[{ name: "Daily reach", color: "#8b5cf6", points: data.daily.map((d) => ({ label: short(d.day), value: d.reach })) }]} />
+            </section>
+          )}
+
+          <section>
+            <h2 className="mb-3 text-lg font-semibold">Best posts</h2>
+            <ul className="space-y-3">
+              {best.map((p) => (
+                <li key={p.id} className="flex gap-4 rounded-xl bg-white p-4 shadow-sm">
+                  {p.image && <img src={p.image} alt="" className="h-20 w-20 shrink-0 rounded-lg object-cover" />}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                      <span>{short(p.when)}</span>
+                      {p.viral && <span className="admin-badge">🔥 Viral</span>}
+                      {p.top && <span className="admin-badge">⭐ Best</span>}
+                    </div>
+                    <p className="mt-1 line-clamp-2 text-sm">{p.text || "(no text)"}</p>
+                    <p className="mt-1 text-xs text-slate-600">
+                      {p.reach !== null && <>Reach <strong>{num(p.reach)}</strong> · </>}
+                      {p.views !== null && <>Views <strong>{num(p.views)}</strong> · </>}
+                      ❤ {p.likes} · 💬 {p.comments}{p.shares ? ` · ↗ ${p.shares}` : ""}{p.saves ? ` · 🔖 ${p.saves}` : ""}
+                      {p.url && <> · <a className="text-cyan-700 underline" href={p.url} target="_blank" rel="noreferrer">Open</a></>}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="overflow-x-auto rounded-xl bg-white p-4 shadow-sm">
+            <h2 className="mb-3 font-semibold">All posts</h2>
+            <table className="w-full text-left text-sm">
+              <thead className="text-xs uppercase text-slate-500"><tr><th className="py-2">Date</th><th>Post</th><th>Reach</th><th>Likes</th><th>Comments</th><th>Shares</th></tr></thead>
+              <tbody>
+                {[...posts].reverse().map((p) => (
+                  <tr key={p.id} className="border-t border-slate-100">
+                    <td className="py-2 pr-3 whitespace-nowrap">{short(p.when)}</td>
+                    <td className="max-w-xs truncate pr-3">{p.viral ? "🔥 " : ""}{p.text || "(no text)"}</td>
+                    <td>{num(p.reach)}</td><td>{p.likes}</td><td>{p.comments}</td><td>{p.shares}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        </>
+      )}
+
+      {current && posts.length === 0 && !data?.notes.length && <p className="text-sm text-slate-500">No posts found yet on {NAMES[current.provider]}. Publish your first post and the numbers appear here.</p>}
+      <p className="text-xs text-slate-500">LinkedIn does not share post numbers with this kind of app, so it is not shown here. Numbers can take a few hours to appear after posting. "Viral" means a post reached at least 2.5 times the typical post.</p>
+    </div>
+  );
+}

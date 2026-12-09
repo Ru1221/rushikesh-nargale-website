@@ -6,6 +6,7 @@ const LINKS: [string, string][] = [
   ["/social", "Overview"],
   ["/social/compose", "New post"],
   ["/social/ideas", "AI ideas"],
+  ["/social/analytics", "Analytics"],
   ["/social/posts", "Calendar and posts"],
   ["/social/accounts", "Accounts"],
 ];
