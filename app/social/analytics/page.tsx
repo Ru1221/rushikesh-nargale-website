@@ -30,7 +30,7 @@ export default async function Analytics(props: { searchParams: Promise<Record<st
   return (
     <div className="max-w-5xl space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-navy-900">Analytics</h1>
+        <h1>Analytics</h1>
         <p className="mt-1 text-sm text-slate-600">How your recent posts are doing. The numbers come straight from Facebook and Instagram, including posts made outside this panel.</p>
       </div>
 

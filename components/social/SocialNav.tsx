@@ -1,16 +1,12 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Icon from "./Icon";
 
-const LINKS: [string, string, string][] = [
-  ["/social", "📊", "Overview"],
-  ["/social/compose", "✍️", "New post"],
-  ["/social/reels", "🎬", "Reels and posts"],
-  ["/social/leads", "👥", "Leads and CRM"],
-  ["/social/analytics", "📈", "Analytics"],
-  ["/social/ideas", "✨", "AI ideas"],
-  ["/social/posts", "🗓️", "Calendar"],
-  ["/social/accounts", "🔗", "Accounts"],
+const GROUPS: [string, [string, string, string][]][] = [
+  ["Main", [["/social", "home", "Overview"], ["/social/leads", "users", "Leads and CRM"], ["/social/analytics", "chart", "Analytics"]]],
+  ["Content", [["/social/compose", "edit", "New post"], ["/social/reels", "film", "Reels and posts"], ["/social/posts", "calendar", "Calendar"], ["/social/ideas", "spark", "AI ideas"]]],
+  ["Setup", [["/social/accounts", "link", "Accounts"]]],
 ];
 
 /** Menu of the separate Social panel. */
@@ -18,10 +14,15 @@ export default function SocialNav() {
   const path = usePathname();
   return (
     <>
-      {LINKS.map(([href, ico, label]) => (
-        <Link key={href} href={href} className="sp-link" aria-current={(href === "/social" ? path === href : path === href || path.startsWith(`${href}/`)) ? "page" : undefined}>
-          <span className="ico">{ico}</span>{label}
-        </Link>
+      {GROUPS.map(([title, links]) => (
+        <div key={title} className="sp-group">
+          <p className="sp-group-name">{title}</p>
+          {links.map(([href, icon, label]) => (
+            <Link key={href} href={href} className="sp-link" aria-current={(href === "/social" ? path === href : path === href || path.startsWith(`${href}/`)) ? "page" : undefined}>
+              <Icon name={icon} />{label}
+            </Link>
+          ))}
+        </div>
       ))}
     </>
   );

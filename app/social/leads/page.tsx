@@ -2,6 +2,7 @@ import Link from "next/link";
 import { hasDb } from "@/lib/db";
 import { STAGES, SOURCES, allLeads, syncInquiries, type Lead } from "@/lib/social/crm";
 import { addLead, doneFollowUp, moveLead, pullLeads } from "../crm-actions";
+import Icon from "@/components/social/Icon";
 import { timeIST } from "@/lib/time";
 
 export const metadata = { title: "Leads and CRM" };
@@ -54,8 +55,8 @@ export default async function Leads(props: { searchParams: Promise<Record<string
       {sp.error && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{sp.error}</p>}
 
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {[["Total leads", String(all.length)], ["Open pipeline", `₹${pipeline.toLocaleString("en-IN")}`], ["Won", String(won)], ["Follow-ups due", String(due.length)]].map(([label, v], i) => (
-          <div key={label} className={`sp-card sp-stat ${i === 1 ? "accent" : ""}`}><b>{v}</b><span>{label}</span></div>
+        {([["Total leads", String(all.length), "users", ""], ["Open pipeline", `₹${pipeline.toLocaleString("en-IN")}`, "money", "violet"], ["Won", String(won), "check", "green"], ["Follow-ups due", String(due.length), "bell", "amber"]] as const).map(([label, v, ic, tone]) => (
+          <div key={label} className="sp-card sp-stat"><span className={`sp-ico ${tone}`}><Icon name={ic} /></span><b>{v}</b><span>{label}</span></div>
         ))}
       </section>
 
@@ -72,7 +73,7 @@ export default async function Leads(props: { searchParams: Promise<Record<string
             <div key={s} className="sp-col">
               <h3><span>{s}</span><span className={`sp-pill ${COLOR[s]}`}>{items.length}</span></h3>
               {items.map((l) => <Card key={l.id} l={l} />)}
-              {items.length === 0 && <p className="px-1 text-xs text-slate-500">Nothing here yet.</p>}
+              {items.length === 0 && <div className="sp-ghost">No leads in {s}</div>}
             </div>
           );
         })}

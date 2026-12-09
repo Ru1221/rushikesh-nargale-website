@@ -3,6 +3,7 @@ import { hasDb } from "@/lib/db";
 import { accounts, posts } from "@/lib/social/store";
 import { dryRun } from "@/lib/social/providers";
 import { STAGES, SOURCES, allLeads, syncInquiries } from "@/lib/social/crm";
+import Icon from "@/components/social/Icon";
 import PostCards from "@/components/social/PostCards";
 import { timeIST } from "@/lib/time";
 
@@ -43,9 +44,28 @@ export default async function SocialOverview(props: { searchParams: Promise<Reco
         </div>
       </section>
 
+      <section className="sp-card">
+        <h2 className="mb-1 font-semibold">Start here: 4 simple steps</h2>
+        <p className="mb-4 text-sm text-slate-500">Follow these in order. A green tick means it is done.</p>
+        <ol className="sp-steps">
+          {([
+            [accs.length > 0, "1", "Connect your accounts", "Link LinkedIn, Facebook and Instagram once.", "/social/accounts", "Open Accounts"],
+            [list.length > 0, "2", "Make your first post", "Write it (or let AI draft it) and publish to all three.", "/social/compose", "New post"],
+            [leads.length > 0, "3", "Collect leads", "Website enquiries and Instagram comments arrive here as leads.", "/social/leads", "Open CRM"],
+            [leads.some((l) => l.stage !== "New"), "4", "Follow up and win", "Move each lead along the pipeline and send the AI follow-up.", "/social/leads", "Open pipeline"],
+          ] as const).map(([done, n, title, text, href, cta]) => (
+            <li key={n} className={done ? "done" : ""}>
+              <span className="n">{done ? "✓" : n}</span>
+              <div><b>{title}</b><p>{text}</p></div>
+              <Link href={href} className="btn btn-outline-dark !py-1.5 text-sm">{cta}</Link>
+            </li>
+          ))}
+        </ol>
+      </section>
+
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-        {[["Leads", String(leads.length)], ["Won", `${won} (${rate}%)`], ["Follow-ups due", String(due.length)], ["Scheduled posts", String(count("scheduled"))], ["Published", String(count("published") + count("partial"))]].map(([label, v], i) => (
-          <div key={label} className={`sp-card sp-stat ${i === 0 ? "accent" : ""}`}><b>{v}</b><span>{label}</span></div>
+        {([["Leads", String(leads.length), "users", ""], ["Won", `${won} (${rate}%)`, "check", "green"], ["Follow-ups due", String(due.length), "bell", "amber"], ["Scheduled posts", String(count("scheduled")), "calendar", "violet"], ["Published", String(count("published") + count("partial")), "edit", ""]] as const).map(([label, v, ic, tone]) => (
+          <div key={label} className="sp-card sp-stat"><span className={`sp-ico ${tone}`}><Icon name={ic} /></span><b>{v}</b><span>{label}</span></div>
         ))}
       </section>
 

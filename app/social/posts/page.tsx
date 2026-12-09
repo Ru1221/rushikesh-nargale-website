@@ -17,7 +17,7 @@ export default async function PostsPage() {
   }
   return (
     <div className="max-w-4xl space-y-8">
-      <h1 className="text-2xl font-bold text-navy-900">Calendar and posts</h1>
+      <div><h1>Calendar</h1><p className="sp-sub !mb-0">All posts made from here, grouped by day, with whether they went out.</p></div>
       {list.length === 0 && <p className="text-sm text-slate-500">No posts yet.</p>}
       {[...groups.entries()].map(([d, items]) => (
         <section key={d}>
