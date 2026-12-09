@@ -8,24 +8,31 @@ import { settings } from "@/lib/content";
 
 export const metadata = { title: { default: "Growth panel", template: "%s | Growth panel" }, robots: { index: false, follow: false } };
 
-/** A separate panel for social media and leads. It uses the same admin sign-in and the demo apps' look. */
+/** A separate panel for social media and leads. Menu on the left, the demo apps' look. */
 export default async function SocialLayout({ children }: { children: React.ReactNode }) {
   const email = await requireAdmin();
   const s = await settings();
   return (
     <div className="sp">
-      <header className="sp-top">
-        {s.general.logo && <img src={s.general.logo} alt="RushiTech.AI" />}
-        <span className="sp-chip">Growth panel</span>
-        <nav aria-label="Growth panel" className="sp-nav"><SocialNav /></nav>
-        <div className="sp-user">
-          <div><b className="text-sm">Rushikesh</b><small>{email}</small></div>
-          <span className="sp-avatar">RN</span>
-          <Link href="/admin" className="sp-link" title="Website admin">⚙️</Link>
-          <form action={logout}><button className="sp-link" title="Sign out">⎋</button></form>
-        </div>
-      </header>
-      <main className="sp-main">{children}<ConfirmScript /></main>
+      <div className="sp-shell">
+        <aside className="sp-side">
+          <div className="sp-brand">
+            {s.general.logo && <img src={s.general.logo} alt="RushiTech.AI" />}
+            <span className="sp-chip">Growth panel</span>
+          </div>
+          <nav aria-label="Growth panel" className="sp-nav"><SocialNav /></nav>
+          <div className="sp-foot">
+            <div className="sp-user">
+              <span className="sp-avatar">RN</span>
+              <div><b>Rushikesh</b><small>{email}</small></div>
+            </div>
+            <Link href="/admin" className="sp-link"><span className="ico">⚙️</span>Website admin</Link>
+            <Link href="/" target="_blank" className="sp-link"><span className="ico">↗</span>View site</Link>
+            <form action={logout}><button className="sp-link w-full"><span className="ico">⎋</span>Sign out</button></form>
+          </div>
+        </aside>
+        <main className="sp-main">{children}<ConfirmScript /></main>
+      </div>
     </div>
   );
 }
