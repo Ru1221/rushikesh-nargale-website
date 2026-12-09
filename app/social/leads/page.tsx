@@ -2,6 +2,7 @@ import Link from "next/link";
 import { hasDb } from "@/lib/db";
 import { STAGES, SOURCES, allLeads, syncInquiries, type Lead } from "@/lib/social/crm";
 import { addLead, addSamples, clearSamples, doneFollowUp, moveLead, pullLeads } from "../crm-actions";
+import LivePulse from "@/components/social/LivePulse";
 import Icon from "@/components/social/Icon";
 import { timeIST } from "@/lib/time";
 
@@ -42,16 +43,15 @@ export default async function Leads(props: { searchParams: Promise<Record<string
   const won = all.filter((l) => l.stage === "Won").length;
   const open = all.filter((l) => !["Won", "Lost"].includes(l.stage));
   const pipeline = open.reduce((a, l) => a + l.value, 0);
-  const due = all.filter((l) => l.follow_up_at && new Date(l.follow_up_at) <= new Date(Date.now() + 86_400_000));
+  const today = new Date(Date.now() + 19_800_000);
+  const nextDay = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + 1) - 19_800_000;
+  const due = open.filter((l) => l.follow_up_at && +new Date(l.follow_up_at) < nextDay);
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><h1>Leads and CRM</h1><p className="sp-sub !mb-0">Every enquiry from the website, Instagram comments and your own contacts, in one pipeline.</p></div>
-        <form action={pullLeads} className="flex flex-wrap items-end gap-2">
-          <div><label className="label" htmlFor="kw">Instagram comment keyword</label><input id="kw" name="keyword" className="input" defaultValue="OFFICE" style={{ width: "9rem" }} /></div>
-          <button className="btn btn-primary">⟳ Pull new leads</button>
-        </form>
-      </div>
+      <header className="sp-page-heading">
+        <div><h1>Leads &amp; CRM</h1><p className="sp-sub !mb-0">Track enquiries, deal stages and follow-ups.</p></div>
+        <Link href="/social/leads?add=1#add-lead" className="btn btn-primary">Add lead</Link>
+      </header>
       {sp.done && <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-800">{sp.done}</p>}
       {sp.error && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{sp.error}</p>}
 
@@ -87,15 +87,8 @@ export default async function Leads(props: { searchParams: Promise<Record<string
         })}
       </section>
 
-      {!all.some((l) => l.ext_id.startsWith("sample-")) && (
-        <form action={addSamples} className="sp-card flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-slate-600">Want to see the pipeline full? Add sample leads for a demo. They are clearly marked <b>Sample</b> and can be removed in one click.</p>
-          <button className="btn btn-outline-dark">Load sample leads</button>
-        </form>
-      )}
-
-      <details className="sp-card">
-        <summary className="cursor-pointer font-semibold">➕ Add a lead by hand</summary>
+      <details id="add-lead" className="sp-card scroll-mt-4" open={sp.add === "1" ? true : undefined}>
+        <summary className="cursor-pointer font-semibold">Add a lead manually</summary>
         <form action={addLead} className="mt-4 grid gap-3 sm:grid-cols-3">
           <div><label className="label" htmlFor="n">Name *</label><input id="n" name="name" className="input" required /></div>
           <div><label className="label" htmlFor="c">Phone, email or @handle</label><input id="c" name="contact" className="input" /></div>
@@ -106,7 +99,22 @@ export default async function Leads(props: { searchParams: Promise<Record<string
           <div><button className="btn btn-primary">Save lead</button></div>
         </form>
       </details>
-      <p className="text-xs text-slate-500">Website enquiries appear here automatically. Instagram DMs need a separate Meta approval, so leads from Instagram come from comments with your keyword for now.</p>
+      <details className="sp-card">
+        <summary className="cursor-pointer font-semibold">Import Instagram leads</summary>
+        <form action={pullLeads} className="mt-3 flex flex-wrap items-end gap-2">
+          <div><label className="label" htmlFor="kw">Instagram comment keyword</label><input id="kw" name="keyword" className="input" defaultValue="OFFICE" /></div>
+          <button className="btn btn-outline-dark">Pull new leads</button>
+        </form>
+        <p className="mt-3 text-xs text-slate-500">Website enquiries sync automatically. Instagram DMs require separate Meta approval.</p>
+      </details>
+      <LivePulse scope="leads" />
+      {!all.some((l) => l.ext_id.startsWith("sample-")) && (
+        <form action={addSamples} className="sp-card flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-slate-600">Want to see the pipeline full? Add sample leads for a demo. They are clearly marked <b>Sample</b> and can be removed in one click.</p>
+          <button className="btn btn-outline-dark">Load sample leads</button>
+        </form>
+      )}
+
     </div>
   );
 }
