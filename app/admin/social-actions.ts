@@ -84,7 +84,7 @@ export async function aiDraft(topic: string, network: string, language: string):
         "Rules: be honest and specific. Never invent clients, results, reviews, numbers or awards. If you show an example, call it an example or a demo. End with one clear call to action (send a message or book a consultation).",
         "Return only the post text.",
       ].join("\n");
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(process.env.GEMINI_MODEL || "gemini-2.0-flash")}:generateContent`, {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(process.env.GEMINI_MODEL || "gemini-2.5-flash")}:generateContent`, {
         method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 700, temperature: 0.7 } }),
         signal: AbortSignal.timeout(20_000),
@@ -109,7 +109,7 @@ export async function aiIdeas(focus: string, language: string): Promise<string[]
         `Give 7 post ideas for one week for RushiTech.AI (Pune, AI automation and software integration). Focus: ${subject}. Language: ${language}.`,
         "One idea per line, each a short title plus a few words on the angle. No numbering, no bullets, no invented clients, results or numbers. Mix education, behind-the-scenes, a demo and a call to action.",
       ].join("\n");
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(process.env.GEMINI_MODEL || "gemini-2.0-flash")}:generateContent`, {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(process.env.GEMINI_MODEL || "gemini-2.5-flash")}:generateContent`, {
         method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 600, temperature: 0.8 } }),
         signal: AbortSignal.timeout(20_000),
