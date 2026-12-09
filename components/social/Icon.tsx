@@ -1,5 +1,6 @@
 /** Small line icons (24px grid, drawn with currentColor) so the panel looks the same everywhere. */
 const P: Record<string, string> = {
+  list: "M4 6h16M4 12h16M4 18h16",
   home: "M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10",
   edit: "M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3Zm9-13 3 3",
   film: "M4 5h16v14H4zM4 9h16M4 15h16M8 5v14M16 5v14",

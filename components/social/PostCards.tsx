@@ -11,7 +11,7 @@ export default function PostCards({ list, accs, back }: { list: Post[]; accs: Ac
   return (
     <ul className="space-y-3">
       {list.map((p) => (
-        <li key={p.id} className="rounded-xl bg-white p-4 shadow-sm">
+        <li key={p.id} id={`post-${p.id}`} className="rounded-xl bg-white p-4 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="admin-badge">{STATUS[p.status] || p.status}</span>
             <span className="text-xs text-slate-500">{p.scheduled_at ? timeIST(p.scheduled_at) : ""}</span>
@@ -24,7 +24,7 @@ export default function PostCards({ list, accs, back }: { list: Post[]; accs: Ac
             ))}
           </ul>
           <div className="mt-3 flex gap-2">
-            {(p.status === "failed" || p.status === "partial") && <form action={retryPost.bind(null, p.id)}><input type="hidden" name="back" value={back} /><button className="btn btn-outline-dark !py-1 text-sm">Try again</button></form>}
+            {(p.status === "failed" || p.status === "partial") && <form action={retryPost.bind(null, p.id)}><input type="hidden" name="back" value={back} /><button className="btn btn-outline-dark !py-1 text-sm">Retry failed destinations</button></form>}
             {p.status !== "publishing" && <form action={deletePost.bind(null, p.id)}><input type="hidden" name="back" value={back} /><button className="btn btn-outline-dark !py-1 text-sm" data-confirm="Remove this post from the list? It will not be deleted from the networks.">Remove</button></form>}
           </div>
         </li>
