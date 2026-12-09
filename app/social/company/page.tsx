@@ -1,7 +1,7 @@
 import { getCompany } from "@/lib/social/company";
 import { saveCompanyAction } from "../planner-actions";
 
-export const metadata = { title: "My company" };
+export const metadata = { title: "Company profile" };
 export const dynamic = "force-dynamic";
 
 const FIELDS: [string, string, string, boolean][] = [
@@ -22,7 +22,7 @@ export default async function Company(props: { searchParams: Promise<Record<stri
   const c = await getCompany();
   return (
     <div className="max-w-3xl space-y-6">
-      <div><h1>My company</h1><p className="sp-sub !mb-0">Tell the panel about your company once. Every AI post, idea, plan and follow-up message then sounds like you.</p></div>
+      <div><h1>Company profile</h1><p className="sp-sub !mb-0">Tell the panel about your company once. Every AI post, idea, plan and follow-up message then sounds like you.</p></div>
       {sp.done && <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-800">{sp.done}</p>}
       <form action={saveCompanyAction} className="sp-card grid gap-4 sm:grid-cols-2">
         {FIELDS.map(([k, label, help, big]) => (
