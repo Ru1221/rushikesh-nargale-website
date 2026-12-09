@@ -4,6 +4,8 @@ import { accounts, posts } from "@/lib/social/store";
 import { dryRun } from "@/lib/social/providers";
 import { STAGES, SOURCES, allLeads, syncInquiries } from "@/lib/social/crm";
 import Icon from "@/components/social/Icon";
+import LivePulse from "@/components/social/LivePulse";
+import { BarChart, DonutChart } from "@/components/social/Charts";
 import PostCards from "@/components/social/PostCards";
 import { timeIST } from "@/lib/time";
 
@@ -43,6 +45,8 @@ export default async function SocialOverview(props: { searchParams: Promise<Reco
           <Link href="/social/leads" className="btn btn-outline-dark">👥 Open CRM</Link>
         </div>
       </section>
+
+      <LivePulse />
 
       <section className="sp-card">
         <h2 className="mb-1 font-semibold">Start here: 4 simple steps</h2>
@@ -102,6 +106,11 @@ export default async function SocialOverview(props: { searchParams: Promise<Reco
             {next && <p className="mt-3 text-sm text-slate-600">Next post: <strong>{timeIST(next.scheduled_at!)}</strong></p>}
           </div>
         </div>
+      </section>
+
+      <section className="grid gap-5 lg:grid-cols-2">
+        <div className="sp-card"><h2 className="mb-3 font-semibold">Leads by stage</h2><BarChart data={STAGES.map((st) => ({ label: st, value: leads.filter((l) => l.stage === st).length }))} /></div>
+        <div className="sp-card"><h2 className="mb-3 font-semibold">Where leads come from</h2>{bySource.length ? <DonutChart center="leads" data={bySource.map(([name, n]) => ({ label: name, value: n }))} /> : <p className="text-sm text-slate-500">No leads yet. They appear here by source.</p>}</div>
       </section>
 
       <section>

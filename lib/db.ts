@@ -123,6 +123,13 @@ create table if not exists leads (
   updated_at timestamptz not null default now()
 );
 create unique index if not exists leads_source_ext on leads (source, ext_id) where ext_id <> '';
+create table if not exists social_snapshots (
+  account_id int not null,
+  day date not null,
+  followers int not null default 0,
+  media int not null default 0,
+  primary key (account_id, day)
+);
 create table if not exists lead_events (
   id serial primary key,
   lead_id int not null references leads(id) on delete cascade,

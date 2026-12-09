@@ -2,6 +2,8 @@ import Link from "next/link";
 import { hasDb } from "@/lib/db";
 import { accounts } from "@/lib/social/store";
 import { insightsFor, type PostStat } from "@/lib/social/insights";
+import { AreaChart, BarChart, DonutChart } from "@/components/social/Charts";
+import { followerHistory } from "@/lib/social/live";
 import LineChart from "@/components/social/LineChart";
 
 export const metadata = { title: "Analytics" };
@@ -18,6 +20,7 @@ export default async function Analytics(props: { searchParams: Promise<Record<st
   const current = accs.find((a) => String(a.id) === sp.acc) || accs[0];
   const data = current ? await insightsFor(current.id, sp.refresh === "1") : null;
   const posts: PostStat[] = data?.posts || [];
+  const growth = current ? await followerHistory(current.id).catch(() => []) : [];
   const hasReach = posts.some((p) => p.reach !== null);
   const total = (f: (p: PostStat) => number) => posts.reduce((a, p) => a + f(p), 0);
   const best = [...posts].sort((a, b) => b.score - a.score).slice(0, 5);
@@ -63,6 +66,15 @@ export default async function Analytics(props: { searchParams: Promise<Record<st
                 { name: "Engagement (likes, comments, shares)", color: "#f97316", points: posts.map((p) => ({ label: short(p.when), value: p.engagement })) },
               ]}
             />
+          </section>
+
+          <section className="grid gap-5 lg:grid-cols-2">
+            <div className="rounded-xl bg-white p-5 shadow-sm"><h2 className="mb-3 font-semibold">Engagement per post</h2><BarChart data={posts.slice(-8).map((p) => ({ label: short(p.when), value: p.engagement }))} /></div>
+            <div className="rounded-xl bg-white p-5 shadow-sm"><h2 className="mb-3 font-semibold">What people did</h2><DonutChart center="actions" data={[{ label: "Likes", value: total((p) => p.likes) }, { label: "Comments", value: total((p) => p.comments) }, { label: "Shares", value: total((p) => p.shares) }, { label: "Saves", value: total((p) => p.saves) }].filter((d) => d.value > 0)} /></div>
+          </section>
+          <section className="rounded-xl bg-white p-5 shadow-sm">
+            <h2 className="mb-3 font-semibold">Followers over time</h2>
+            <AreaChart color="#12b76a" points={growth.map((g) => ({ label: short(g.day), value: g.followers }))} />
           </section>
 
           {data && data.daily.length > 1 && (
