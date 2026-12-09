@@ -7,7 +7,7 @@ const GROUPS: [string, [string, string][]][] = [
   ["Content", [["/admin/pages", "Pages"], ["/admin/services", "Services"], ["/admin/categories", "Categories"], ["/admin/industries", "Industries"],
     ["/admin/portfolio", "Portfolio"], ["/admin/case-studies", "Case studies"], ["/admin/faq", "FAQs"], ["/admin/team", "Team"], ["/admin/blocks", "Reusable blocks"]]],
   ["Media", [["/admin/media", "Images"], ["/admin/media/videos", "Videos"]]],
-  ["Marketing", [["/admin/social", "Social Hub"]]],
+  ["Marketing", [["/social", "Social panel ↗"], ["/admin/social", "Social Hub (classic)"]]],
   ["Website", [["/admin/navigation", "Navigation"], ["/admin/settings", "Settings"]]],
 ];
 

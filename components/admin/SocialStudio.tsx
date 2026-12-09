@@ -5,8 +5,8 @@ import { MediaInput } from "./FieldInputs";
 
 const NAMES: Record<string, string> = { linkedin: "LinkedIn", facebook: "Facebook", instagram: "Instagram" };
 
-export default function SocialStudio({ accounts }: { accounts: { id: number; provider: string; name: string }[] }) {
-  const [body, setBody] = useState("");
+export default function SocialStudio({ accounts, back = "/admin/social", initialText = "" }: { accounts: { id: number; provider: string; name: string }[]; back?: string; initialText?: string }) {
+  const [body, setBody] = useState(initialText);
   const [topic, setTopic] = useState("");
   const [lang, setLang] = useState("English");
   const [net, setNet] = useState("LinkedIn");
@@ -17,6 +17,7 @@ export default function SocialStudio({ accounts }: { accounts: { id: number; pro
 
   return (
     <form action={createPost} className="space-y-5 rounded-xl bg-white p-5 shadow-sm">
+      <input type="hidden" name="back" value={back} />
       <h2 className="text-lg font-semibold">New post</h2>
       <div className="grid gap-3 sm:grid-cols-4">
         <div className="sm:col-span-2"><label className="label" htmlFor="topic">Topic for the AI draft</label><input id="topic" className="input" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="e.g. how reception and sales agents share data" /></div>
