@@ -5,7 +5,7 @@ import { configured, dryRun, redirectUri } from "@/lib/social/providers";
 import { disconnect } from "@/app/admin/social-actions";
 import { timeIST } from "@/lib/time";
 
-export const metadata = { title: "Accounts" };
+export const metadata = { title: "Social accounts" };
 export const dynamic = "force-dynamic";
 
 const NAMES: Record<string, string> = { linkedin: "LinkedIn", facebook: "Facebook", instagram: "Instagram" };
@@ -20,7 +20,7 @@ export default async function AccountsPage(props: { searchParams: Promise<Record
   ];
   return (
     <div className="max-w-4xl space-y-6">
-      <div><h1>Accounts</h1><p className="sp-sub !mb-0">Connect each network once. After that, posting is one click.</p></div>
+      <div><h1>Social accounts</h1><p className="sp-sub !mb-0">Connect or reconnect profiles for publishing and reporting.</p></div>
       {sp.error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{sp.error.replace(/-/g, " ")}</p>}
       <section className="grid gap-4 sm:grid-cols-2">
         {cards.map((c) => (
