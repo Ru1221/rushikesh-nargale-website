@@ -47,7 +47,7 @@ export async function createPost(fd: FormData) {
 
 export async function retryPost(id: number, fd?: FormData) {
   await requireAdmin();
-  await q("update social_posts set status='scheduled', scheduled_at=now(), results='[]' where id=$1 and status in ('failed','partial')", [id]);
+  await q("update social_posts set status='scheduled', scheduled_at=now() where id=$1 and status in ('failed','partial')", [id]);
   void publishDue();
   redirect(to(fd, "sent=1"));
 }
