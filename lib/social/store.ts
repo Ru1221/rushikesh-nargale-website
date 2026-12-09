@@ -23,4 +23,9 @@ export async function tokenOf(id: number) {
   return r ? { network: r.provider, externalId: r.external_id, token: open(r.token) } : null;
 }
 
-export const posts = () => q<Post>("select id, body, media_url, media_kind, link_url, targets, status, scheduled_at, results, created_at from social_posts order by coalesce(scheduled_at, created_at) desc limit 60");
+export const posts = (statuses: string[] | null = null) => q<Post>(
+  `select id, body, media_url, media_kind, link_url, targets, status, scheduled_at, results, created_at
+   from social_posts where $1::text[] is null or status = any($1)
+   order by coalesce(scheduled_at, created_at) desc, id desc limit 60`,
+  [statuses],
+);

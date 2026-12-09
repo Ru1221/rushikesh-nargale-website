@@ -144,6 +144,12 @@ create table if not exists social_manual (
   shares int not null default 0,
   created_at timestamptz not null default now()
 );
+create table if not exists social_automation_runs (
+  week_of date primary key,
+  created_at timestamptz not null default now(),
+  draft_count int not null,
+  source text not null
+);
 create table if not exists social_snapshots (
   account_id int not null,
   day date not null,

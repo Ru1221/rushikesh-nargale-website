@@ -11,7 +11,7 @@ const spark = (vals: number[]) => {
 };
 
 /** Numbers that refresh by themselves every few seconds and show whether they went up or down. */
-export default function LivePulse({ every = 15 }: { every?: number }) {
+export default function LivePulse({ scope, every = 15 }: { scope: "followers" | "leads"; every?: number }) {
   const [cards, setCards] = useState<Card[]>([]);
   const [delta, setDelta] = useState<Record<string, number>>({});
   const [flash, setFlash] = useState<Record<string, "up" | "down">>({});
@@ -28,12 +28,13 @@ export default function LivePulse({ every = 15 }: { every?: number }) {
         const r = await fetch("/api/social/live", { cache: "no-store" });
         if (!r.ok) throw new Error();
         const j: Live = await r.json();
-        const next: Card[] = [
-          ...j.accounts.map((a) => ({ key: `a${a.id}`, label: `${a.network === "instagram" ? "Instagram" : "Facebook"} followers`, sub: a.name, value: a.followers })),
-          { key: "leads", label: "Leads", sub: "in your CRM", value: j.leads.total },
-          { key: "open", label: "Open deals", sub: "still in the pipeline", value: j.leads.open },
-          { key: "won", label: "Won", sub: "deals closed", value: j.leads.won },
-        ];
+        const next: Card[] = scope === "followers"
+          ? j.accounts.map((a) => ({ key: `a${a.id}`, label: `${a.network === "instagram" ? "Instagram" : "Facebook"} followers`, sub: a.name, value: a.followers }))
+          : [
+              { key: "leads", label: "Leads", sub: "in your CRM", value: j.leads.total },
+              { key: "open", label: "Open deals", sub: "still in the pipeline", value: j.leads.open },
+              { key: "won", label: "Won", sub: "deals closed", value: j.leads.won },
+            ];
         if (stop) return;
         const fl: Record<string, "up" | "down"> = {};
         const dl: Record<string, number> = {};
@@ -52,17 +53,17 @@ export default function LivePulse({ every = 15 }: { every?: number }) {
     pull();
     const t = setInterval(pull, every * 1000);
     return () => { stop = true; clearInterval(t); };
-  }, [every]);
+  }, [every, scope]);
 
   return (
     <section>
       <div className="mb-3 flex items-center gap-3">
-        <h2 className="text-lg font-semibold">Live numbers</h2>
+        <h2 className="text-lg font-semibold">{scope === "followers" ? "Live follower counts" : "Live CRM counts"}</h2>
         <span className={`sp-live ${err ? "off" : ""}`}><i />{err ? "reconnecting…" : "LIVE"}</span>
         {at && <span className="text-xs text-slate-500">updated {at.toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" })}, refreshes every {every}s</span>}
       </div>
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
-        {cards.length === 0 && !err && <p className="col-span-full text-sm text-slate-500">Loading live numbers…</p>}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+        {cards.length === 0 && !err && <p className="col-span-full text-sm text-slate-500">{at ? "No accounts reporting follower counts." : "Loading live numbers…"}</p>}
         {cards.map((c) => {
           const d = delta[c.key] || 0;
           return (

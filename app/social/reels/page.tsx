@@ -3,7 +3,7 @@ import { hasDb } from "@/lib/db";
 import { accounts } from "@/lib/social/store";
 import { insightsFor } from "@/lib/social/insights";
 
-export const metadata = { title: "Reels and posts" };
+export const metadata = { title: "Instagram library" };
 export const dynamic = "force-dynamic";
 
 const num = (n: number | null) => (n === null ? "–" : n.toLocaleString("en-IN"));
@@ -17,10 +17,10 @@ export default async function Reels() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><h1>Reels and posts</h1><p className="sp-sub !mb-0">Your Instagram content with its numbers, like the Instagram grid.</p></div>
-        <Link href="/social/compose" className="btn btn-primary">✍️ New post</Link>
+        <div><h1>Instagram library</h1><p className="sp-sub !mb-0">Browse Instagram reels and posts with views, reach and engagement.</p></div>
+        <Link href="/social/compose" className="btn btn-primary">New post</Link>
       </div>
-      {!ig && <p className="rounded-lg bg-amber-50 p-4 text-sm text-amber-900">Connect Instagram on the Accounts page to see your posts here.</p>}
+      {!ig && <p className="rounded-lg bg-amber-50 p-4 text-sm text-amber-900">Connect Instagram to see your posts. <Link href="/social/accounts" className="underline">Manage accounts</Link></p>}
       {data?.notes.map((n) => <p key={n} className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{n}</p>)}
       <div className="sp-reels">
         {posts.map((p) => (

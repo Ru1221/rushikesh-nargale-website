@@ -4,6 +4,7 @@ import { accounts } from "@/lib/social/store";
 import { insightsFor, bestTimes, hashtagStats, type PostStat } from "@/lib/social/insights";
 import { AreaChart, BarChart, DonutChart } from "@/components/social/Charts";
 import { followerHistory } from "@/lib/social/live";
+import LivePulse from "@/components/social/LivePulse";
 import LineChart from "@/components/social/LineChart";
 
 export const metadata = { title: "Analytics" };
@@ -32,12 +33,13 @@ export default async function Analytics(props: { searchParams: Promise<Record<st
   ];
   return (
     <div className="max-w-5xl space-y-8">
-      <div>
-        <h1>Analytics</h1>
-        <p className="mt-1 text-sm text-slate-600">How your recent posts are doing. The numbers come straight from Facebook and Instagram, including posts made outside this panel.</p>
-      </div>
+      <header className="sp-page-heading">
+        <div><h1>Analytics</h1><p className="sp-sub !mb-0">Compare reach, engagement and audience growth on Facebook and Instagram.</p></div>
+        <Link href="/social/linkedin" className="btn btn-outline-dark">LinkedIn metrics</Link>
+      </header>
 
-      {accs.length === 0 && <p className="rounded-lg bg-amber-50 p-4 text-sm text-amber-900">Connect a Facebook Page or Instagram account first (Accounts page).</p>}
+      {accs.length === 0 && <p className="sp-card">Connect Facebook or Instagram to see performance. <Link href="/social/accounts" className="text-cyan-700 underline">Manage accounts</Link></p>}
+      {current && posts.length === 0 && <p className="sp-card text-sm text-slate-500">No posts with metrics for this account yet.</p>}
 
       {accs.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
@@ -121,7 +123,7 @@ export default async function Analytics(props: { searchParams: Promise<Record<st
             </ul>
           </section>
 
-          <section className="overflow-x-auto rounded-xl bg-white p-4 shadow-sm">
+          <section className="sp-table-scroll rounded-xl bg-white p-4 shadow-sm">
             <h2 className="mb-3 font-semibold">All posts</h2>
             <table className="w-full text-left text-sm">
               <thead className="text-xs uppercase text-slate-500"><tr><th className="py-2">Date</th><th>Post</th><th>Reach</th><th>Likes</th><th>Comments</th><th>Shares</th></tr></thead>
@@ -139,8 +141,8 @@ export default async function Analytics(props: { searchParams: Promise<Record<st
         </>
       )}
 
-      {current && posts.length === 0 && !data?.notes.length && <p className="text-sm text-slate-500">No posts found yet on {NAMES[current.provider]}. Publish your first post and the numbers appear here.</p>}
-      <p className="text-xs text-slate-500">LinkedIn does not share post numbers with this kind of app, so it is not shown here. Numbers can take a few hours to appear after posting. "Viral" means a post reached at least 2.5 times the typical post.</p>
+      <p className="text-xs text-slate-500">Metrics can take a few hours to appear. A post is marked &ldquo;Viral&rdquo; when it reaches at least 2.5 times the typical post.</p>
+      {accs.length > 0 && <LivePulse scope="followers" />}
     </div>
   );
 }
