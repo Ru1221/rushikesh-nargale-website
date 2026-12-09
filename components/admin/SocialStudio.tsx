@@ -2,6 +2,7 @@
 import { useState, useTransition } from "react";
 import { aiDraft, createPost } from "@/app/admin/social-actions";
 import { MediaInput } from "./FieldInputs";
+import { cardPath } from "@/lib/social/card";
 
 const NAMES: Record<string, string> = { linkedin: "LinkedIn", facebook: "Facebook", instagram: "Instagram" };
 
@@ -35,6 +36,12 @@ export default function SocialStudio({ accounts, back = "/admin/social", initial
         <div><label className="label" htmlFor="video">Video / reel (MP4)</label><MediaInput name="video" kind="video" /></div>
         <div className="sm:col-span-2"><label className="label" htmlFor="link">Link to share (LinkedIn and Facebook only)</label><input id="link" name="link" className="input" placeholder="https://…" /></div>
       </div>
+
+      <label className="flex items-start gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm">
+        <input type="checkbox" name="autoimage" value="1" defaultChecked className="mt-1" />
+        <span><strong>Make a picture automatically</strong> if I did not pick a picture or video. A branded square image is made from the first lines of the post (Instagram needs a picture).</span>
+      </label>
+      {body.trim() && <img src={cardPath(body)} alt="Preview of the automatic picture" className="h-40 w-40 rounded-lg border object-cover" />}
 
       <fieldset>
         <legend className="label">Post to</legend>

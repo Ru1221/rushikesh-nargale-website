@@ -4,6 +4,8 @@ import { q } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { accounts } from "@/lib/social/store";
 import { publishDue } from "@/lib/social/publish";
+import { cardPath } from "@/lib/social/card";
+import { absUrl } from "@/lib/helpers";
 
 /** Where to go back to: the old admin page or the new Social panel. */
 const to = (fd: FormData | undefined, extra = "") => {
@@ -19,8 +21,10 @@ export async function createPost(fd: FormData) {
   const body = String(fd.get("body") || "").trim().slice(0, 3000);
   const known = new Set((await accounts()).map((a) => a.id));
   const targets = fd.getAll("target").map(Number).filter((n) => known.has(n));
-  const image = safe(String(fd.get("image") || "").trim());
+  let image = safe(String(fd.get("image") || "").trim());
   const video = safe(String(fd.get("video") || "").trim());
+  // No picture or video chosen: make a branded picture from the text (free, no outside service).
+  if (!image && !video && fd.get("autoimage")) image = absUrl(cardPath(body));
   const link = String(fd.get("link") || "").trim();
   if (!body) redirect(to(fd, "error=write-the-post-text"));
   if (!targets.length) redirect(to(fd, "error=choose-at-least-one-account"));
