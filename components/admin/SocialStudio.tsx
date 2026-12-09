@@ -1,0 +1,56 @@
+"use client";
+import { useState, useTransition } from "react";
+import { aiDraft, createPost } from "@/app/admin/social-actions";
+import { MediaInput } from "./FieldInputs";
+
+const NAMES: Record<string, string> = { linkedin: "LinkedIn", facebook: "Facebook", instagram: "Instagram" };
+
+export default function SocialStudio({ accounts }: { accounts: { id: number; provider: string; name: string }[] }) {
+  const [body, setBody] = useState("");
+  const [topic, setTopic] = useState("");
+  const [lang, setLang] = useState("English");
+  const [net, setNet] = useState("LinkedIn");
+  const [busy, start] = useTransition();
+  const [mode, setMode] = useState<"now" | "schedule">("now");
+
+  const draft = () => start(async () => setBody(await aiDraft(topic, net, lang)));
+
+  return (
+    <form action={createPost} className="space-y-5 rounded-xl bg-white p-5 shadow-sm">
+      <h2 className="text-lg font-semibold">New post</h2>
+      <div className="grid gap-3 sm:grid-cols-4">
+        <div className="sm:col-span-2"><label className="label" htmlFor="topic">Topic for the AI draft</label><input id="topic" className="input" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="e.g. how reception and sales agents share data" /></div>
+        <div><label className="label" htmlFor="net">Write for</label><select id="net" className="input" value={net} onChange={(e) => setNet(e.target.value)}><option>LinkedIn</option><option>Instagram</option><option>Facebook</option></select></div>
+        <div><label className="label" htmlFor="lang">Language</label><select id="lang" className="input" value={lang} onChange={(e) => setLang(e.target.value)}><option>English</option><option>Hindi</option></select></div>
+      </div>
+      <button type="button" className="btn btn-outline-dark" onClick={draft} disabled={busy}>{busy ? "Writing…" : "✨ Draft with AI"}</button>
+
+      <div>
+        <label className="label" htmlFor="body">Post text <span className="text-slate-400">({body.length}/3000)</span></label>
+        <textarea id="body" name="body" rows={9} maxLength={3000} className="input" value={body} onChange={(e) => setBody(e.target.value)} required />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div><label className="label" htmlFor="image">Picture (Instagram needs JPEG)</label><MediaInput name="image" kind="image" /></div>
+        <div><label className="label" htmlFor="video">Video / reel (MP4)</label><MediaInput name="video" kind="video" /></div>
+        <div className="sm:col-span-2"><label className="label" htmlFor="link">Link to share (LinkedIn and Facebook only)</label><input id="link" name="link" className="input" placeholder="https://…" /></div>
+      </div>
+
+      <fieldset>
+        <legend className="label">Post to</legend>
+        {accounts.length === 0 && <p className="text-sm text-slate-500">Connect an account above first.</p>}
+        <div className="flex flex-wrap gap-4">
+          {accounts.map((a) => (
+            <label key={a.id} className="flex items-center gap-2 text-sm"><input type="checkbox" name="target" value={a.id} defaultChecked />{NAMES[a.provider]}: {a.name}</label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="flex flex-wrap items-end gap-4">
+        <label className="flex items-center gap-2 text-sm"><input type="radio" name="mode" value="now" checked={mode === "now"} onChange={() => setMode("now")} />Publish now</label>
+        <label className="flex items-center gap-2 text-sm"><input type="radio" name="mode" value="schedule" checked={mode === "schedule"} onChange={() => setMode("schedule")} />Schedule (Indian time)</label>
+        {mode === "schedule" && <input type="datetime-local" name="when" className="input !w-auto" required />}
+      </fieldset>
+      <button className="btn btn-primary" disabled={!accounts.length}>{mode === "now" ? "Publish now" : "Schedule post"}</button>
+    </form>
+  );
+}

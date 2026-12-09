@@ -6,6 +6,13 @@
  */
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
+
+  // the Social Hub publisher: looks for posts whose time has come, once a minute
+  const sched = globalThis as unknown as { __social?: boolean };
+  if (process.env.DATABASE_URL && !sched.__social && (process.env.NODE_ENV === "production" || process.env.SOCIAL_SCHEDULER === "on")) {
+    sched.__social = true;
+    setInterval(() => { import("./lib/social/publish").then((m) => m.publishDue()).catch((e) => console.error("[social] publisher:", e)); }, 60_000);
+  }
   if (process.env.NODE_ENV !== "production" || process.env.KEEP_ALIVE === "off") return;
   const base = (process.env.KEEP_ALIVE_URL || process.env.RENDER_EXTERNAL_URL || "").replace(/\/$/, "");
   if (!base) return;

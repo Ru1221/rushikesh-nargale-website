@@ -78,6 +78,29 @@ create table if not exists inquiries (
   email_status text default 'not_configured',
   created_at timestamptz not null default now()
 );
+create table if not exists social_accounts (
+  id serial primary key,
+  provider text not null,
+  external_id text not null,
+  name text not null default '',
+  token text not null,
+  extra jsonb not null default '{}'::jsonb,
+  expires_at timestamptz,
+  created_at timestamptz not null default now(),
+  unique (provider, external_id)
+);
+create table if not exists social_posts (
+  id serial primary key,
+  body text not null,
+  media_url text not null default '',
+  media_kind text not null default '',
+  link_url text not null default '',
+  targets jsonb not null default '[]'::jsonb,
+  status text not null default 'scheduled',
+  scheduled_at timestamptz,
+  results jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now()
+);
 create table if not exists inquiry_notes (
   id serial primary key,
   inquiry_id int not null references inquiries(id) on delete cascade,
