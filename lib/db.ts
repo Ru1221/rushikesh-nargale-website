@@ -108,6 +108,28 @@ create table if not exists inquiry_notes (
   note text not null,
   created_at timestamptz not null default now()
 );
+create table if not exists leads (
+  id serial primary key,
+  name text not null default '',
+  contact text not null default '',
+  company text not null default '',
+  source text not null default 'manual',
+  ext_id text not null default '',
+  stage text not null default 'New',
+  value int not null default 0,
+  note text not null default '',
+  follow_up_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create unique index if not exists leads_source_ext on leads (source, ext_id) where ext_id <> '';
+create table if not exists lead_events (
+  id serial primary key,
+  lead_id int not null references leads(id) on delete cascade,
+  kind text not null default 'note',
+  body text not null default '',
+  created_at timestamptz not null default now()
+);
 `;
 
 /** Creates tables and seeds sample content on first use. Safe to call repeatedly. */

@@ -22,7 +22,7 @@ export function authorizeUrl(p: Provider, state: string) {
   const u = new URL("https://www.facebook.com/v21.0/dialog/oauth");
   u.search = new URLSearchParams({
     client_id: env("META_APP_ID"), redirect_uri: redirectUri(p), state,
-    scope: "pages_show_list,pages_manage_posts,pages_read_engagement,instagram_basic,instagram_content_publish,business_management,read_insights,instagram_manage_insights",
+    scope: "pages_show_list,pages_manage_posts,pages_read_engagement,instagram_basic,instagram_content_publish,business_management,read_insights,instagram_manage_insights,instagram_manage_comments",
   }).toString();
   return u.toString();
 }
