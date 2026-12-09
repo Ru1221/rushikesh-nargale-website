@@ -6,6 +6,9 @@ import { STAGES, SOURCES, allLeads, syncInquiries } from "@/lib/social/crm";
 import Icon from "@/components/social/Icon";
 import LivePulse from "@/components/social/LivePulse";
 import { BarChart, DonutChart } from "@/components/social/Charts";
+import { insightsFor } from "@/lib/social/insights";
+import LineChart from "@/components/social/LineChart";
+import { q } from "@/lib/db";
 import PostCards from "@/components/social/PostCards";
 import { timeIST } from "@/lib/time";
 
@@ -19,6 +22,14 @@ export default async function SocialOverview(props: { searchParams: Promise<Reco
   if (!hasDb) return <p className="rounded-lg bg-amber-50 p-4 text-sm text-amber-900">Connect the database to use the Growth panel.</p>;
   await syncInquiries();
   const [accs, list, leads] = await Promise.all([accounts(), posts(), allLeads()]);
+  const perf = await Promise.all(accs.filter((a) => a.provider !== "linkedin").map(async (a) => ({ a, d: await insightsFor(a.id).catch(() => null) })));
+  const li = await q<{ day: string; label: string; reach: number; likes: number; comments: number; shares: number }>("select to_char(day,'YYYY-MM-DD') as day, label, reach, likes, comments, shares from social_manual where network='linkedin' order by day").catch(() => []);
+  const all = perf.flatMap((p) => (p.d?.posts || []).map((x) => ({ ...x, net: p.a.provider })));
+  const reachSum = all.reduce((t, x) => t + (x.reach || 0), 0) + li.reduce((t, x) => t + x.reach, 0);
+  const engSum = all.reduce((t, x) => t + x.engagement, 0) + li.reduce((t, x) => t + x.likes + x.comments + x.shares, 0);
+  const topPost = [...all].sort((a, b) => b.score - a.score)[0];
+  const tl = [...all].sort((a, b) => +new Date(a.when) - +new Date(b.when));
+  const shortD = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" });
   const count = (s: string) => list.filter((p) => p.status === s).length;
   const next = list.filter((p) => p.status === "scheduled" && p.scheduled_at).sort((a, b) => +new Date(a.scheduled_at!) - +new Date(b.scheduled_at!))[0];
   const due = leads.filter((l) => l.follow_up_at && new Date(l.follow_up_at) <= new Date(Date.now() + 86_400_000)).sort((a, b) => +new Date(a.follow_up_at!) - +new Date(b.follow_up_at!));
@@ -47,6 +58,40 @@ export default async function SocialOverview(props: { searchParams: Promise<Reco
       </section>
 
       <LivePulse />
+
+      <section className="space-y-4">
+        <h2 className="text-lg font-semibold">Performance</h2>
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {([["Total reach", reachSum.toLocaleString("en-IN"), "eye", ""], ["Total engagement", engSum.toLocaleString("en-IN"), "check", "green"], ["Posts tracked", String(all.length + li.length), "film", "violet"], ["Avg engagement per post", String(all.length + li.length ? Math.round(engSum / (all.length + li.length)) : 0), "chart", "amber"]] as const).map(([label, v, ic, tone]) => (
+            <div key={label} className="sp-card sp-stat"><span className={`sp-ico ${tone}`}><Icon name={ic} /></span><b>{v}</b><span>{label}</span></div>
+          ))}
+        </div>
+        <div className="grid gap-5 lg:grid-cols-3">
+          <div className="sp-card lg:col-span-2">
+            <div className="mb-3 flex items-center justify-between"><h3 className="font-semibold">Reach and engagement per post</h3><Link href="/social/analytics" className="text-sm text-cyan-700">Full analytics →</Link></div>
+            <LineChart series={[{ name: "Reach", color: "#0b5cff", points: tl.map((x) => ({ label: shortD(x.when), value: x.reach || 0 })) }, { name: "Engagement", color: "#f97316", points: tl.map((x) => ({ label: shortD(x.when), value: x.engagement })) }]} height={220} />
+          </div>
+          <div className="sp-card">
+            <h3 className="mb-3 font-semibold">⭐ Best post</h3>
+            {topPost ? (
+              <div className="space-y-2 text-sm">
+                {topPost.image && <img src={topPost.image} alt="" className="h-36 w-full rounded-lg object-cover" />}
+                <span className="sp-pill violet">{topPost.net === "instagram" ? "Instagram" : "Facebook"} · {shortD(topPost.when)}</span>
+                <p className="line-clamp-3">{topPost.text || "(no caption)"}</p>
+                <p className="text-slate-600">👁 {(topPost.reach ?? topPost.views ?? 0).toLocaleString("en-IN")} · ❤ {topPost.likes} · 💬 {topPost.comments}{topPost.shares ? ` · ↗ ${topPost.shares}` : ""}</p>
+                {topPost.url && <a className="text-cyan-700 underline" href={topPost.url} target="_blank" rel="noreferrer">Open post</a>}
+              </div>
+            ) : <p className="text-sm text-slate-500">Your best post shows here after your first post.</p>}
+          </div>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {perf.map(({ a, d }) => {
+            const ps = d?.posts || [];
+            return <div key={a.id} className="sp-card text-sm"><b>{a.provider === "instagram" ? "Instagram" : "Facebook"}: {a.name}</b><p className="mt-1 text-slate-600">{ps.length} posts · reach {ps.reduce((t, x) => t + (x.reach || 0), 0).toLocaleString("en-IN")} · ❤ {ps.reduce((t, x) => t + x.likes, 0)} · 💬 {ps.reduce((t, x) => t + x.comments, 0)}</p></div>;
+          })}
+          <div className="sp-card text-sm"><b>LinkedIn: Rushikesh Nargale</b><p className="mt-1 text-slate-600">{li.length ? `${li.length} posts · impressions ${li.reduce((t, x) => t + x.reach, 0).toLocaleString("en-IN")} · 👍 ${li.reduce((t, x) => t + x.likes, 0)}` : "No numbers yet."} <Link href="/social/linkedin" className="text-cyan-700 underline">Add numbers</Link></p></div>
+        </div>
+      </section>
 
       <section className="sp-card">
         <h2 className="mb-1 font-semibold">Start here: 4 simple steps</h2>
