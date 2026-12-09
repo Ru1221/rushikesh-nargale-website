@@ -1,7 +1,7 @@
 /** Dependency-free SVG charts: bars, donut and area. Server rendered. */
 const COLORS = ["#0b5cff", "#7a3cff", "#f79009", "#12b76a", "#f04438", "#06aed4"];
 
-export function BarChart({ data, height = 220 }: { data: { label: string; value: number; color?: string }[]; height?: number }) {
+export function BarChart({ data, height = 220 }: { data: { label: string; value: number; color?: string }[]; height?: number; color?: string }) {
   const W = 640, H = height, L = 36, B = 30, T = 12;
   const max = Math.max(1, ...data.map((d) => d.value));
   const top = Math.ceil(max / 5) * 5 || 5;

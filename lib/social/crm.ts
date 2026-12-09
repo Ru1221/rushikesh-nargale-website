@@ -1,5 +1,6 @@
 import { q } from "../db";
 import { tokenOf, accounts } from "./store";
+import { companyContext } from "./company";
 
 export const STAGES = ["New", "Contacted", "Qualified", "Proposal", "Won", "Lost"] as const;
 export type Stage = (typeof STAGES)[number];
@@ -84,7 +85,8 @@ export async function followUpText(l: Lead, channel: string, language: string): 
   if (key) {
     try {
       const prompt = [
-        `Write a short ${channel} follow-up message in ${language} from Rushikesh at RushiTech.AI (Pune, AI automation and software integration) to a lead.`,
+        await companyContext(),
+        `Write a short ${channel} follow-up message in ${language} from Rushikesh to a lead.`,
         `Lead: ${l.name}${l.company ? `, ${l.company}` : ""}. Stage: ${l.stage}. Came from: ${SOURCES[l.source] || l.source}. Notes: ${l.note.slice(0, 400) || "none"}.`,
         "Friendly, human, 2 to 4 short lines, one clear next step (a quick call or the booking page https://rushitech-ai.onrender.com/book-consultation). No made-up facts, prices or client names.",
         "Return only the message.",

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { hasDb } from "@/lib/db";
 import { accounts } from "@/lib/social/store";
-import { insightsFor, type PostStat } from "@/lib/social/insights";
+import { insightsFor, bestTimes, hashtagStats, type PostStat } from "@/lib/social/insights";
 import { AreaChart, BarChart, DonutChart } from "@/components/social/Charts";
 import { followerHistory } from "@/lib/social/live";
 import LineChart from "@/components/social/LineChart";
@@ -75,6 +75,18 @@ export default async function Analytics(props: { searchParams: Promise<Record<st
           <section className="rounded-xl bg-white p-5 shadow-sm">
             <h2 className="mb-3 font-semibold">Followers over time</h2>
             <AreaChart color="#12b76a" points={growth.map((g) => ({ label: short(g.day), value: g.followers }))} />
+          </section>
+
+          <section className="grid gap-5 lg:grid-cols-2">
+            <div className="rounded-xl bg-white p-5 shadow-sm">
+              <h2 className="mb-3 font-semibold">Best time to post</h2>
+              <BarChart color={undefined} data={bestTimes(posts).hours.slice(0, 6).map((h) => ({ label: `${h.key % 12 || 12}${h.key < 12 ? "am" : "pm"}`, value: h.avg }))} />
+              <p className="mt-2 text-xs text-slate-500">Average {hasReach ? "reach" : "engagement"} by the hour you posted (Indian time).</p>
+            </div>
+            <div className="rounded-xl bg-white p-5 shadow-sm">
+              <h2 className="mb-3 font-semibold">Hashtags that worked</h2>
+              {hashtagStats(posts).length === 0 ? <p className="text-sm text-slate-500">No hashtags found in your captions yet.</p> : <ul className="space-y-2 text-sm">{hashtagStats(posts).map((t) => <li key={t.tag} className="flex justify-between gap-3"><span className="sp-pill">{t.tag}</span><span className="text-slate-600">avg {t.avg} · used {t.n}×</span></li>)}</ul>}
+            </div>
           </section>
 
           {data && data.daily.length > 1 && (

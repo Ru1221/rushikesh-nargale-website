@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { accounts } from "@/lib/social/store";
 import { publishDue } from "@/lib/social/publish";
 import { cardPath } from "@/lib/social/card";
+import { companyContext } from "@/lib/social/company";
 import { absUrl } from "@/lib/helpers";
 
 /** Where to go back to: the old admin page or the new Social panel. */
@@ -53,7 +54,7 @@ export async function retryPost(id: number, fd?: FormData) {
 
 export async function deletePost(id: number, fd?: FormData) {
   await requireAdmin();
-  await q("delete from social_posts where id=$1 and status in ('scheduled','failed','partial','published')", [id]);
+  await q("delete from social_posts where id=$1 and status in ('draft','scheduled','failed','partial','published')", [id]);
   redirect(to(fd));
 }
 
@@ -79,7 +80,7 @@ export async function aiDraft(topic: string, network: string, language: string):
       const prompt = [
         `Write ${NOTES[network] || NOTES.LinkedIn}.`,
         `Language: ${language}.`,
-        `Business: RushiTech.AI, a Pune-based AI automation and software integration company led by Rushikesh Nargale.`,
+        await companyContext(),
         `Topic: ${subject}.`,
         "Rules: be honest and specific. Never invent clients, results, reviews, numbers or awards. If you show an example, call it an example or a demo. End with one clear call to action (send a message or book a consultation).",
         "Return only the post text.",
@@ -106,7 +107,8 @@ export async function aiIdeas(focus: string, language: string): Promise<string[]
   if (key) {
     try {
       const prompt = [
-        `Give 7 post ideas for one week for RushiTech.AI (Pune, AI automation and software integration). Focus: ${subject}. Language: ${language}.`,
+        await companyContext(),
+        `Give 7 post ideas for one week for this company. Focus: ${subject}. Language: ${language}.`,
         "One idea per line, each a short title plus a few words on the angle. No numbering, no bullets, no invented clients, results or numbers. Mix education, behind-the-scenes, a demo and a call to action.",
       ].join("\n");
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(process.env.GEMINI_MODEL || "gemini-2.5-flash")}:generateContent`, {

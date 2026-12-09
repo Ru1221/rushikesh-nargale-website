@@ -123,6 +123,27 @@ create table if not exists leads (
   updated_at timestamptz not null default now()
 );
 create unique index if not exists leads_source_ext on leads (source, ext_id) where ext_id <> '';
+create table if not exists social_company (
+  id int primary key default 1,
+  data jsonb not null default '{}'::jsonb
+);
+create table if not exists social_competitors (
+  id serial primary key,
+  handle text not null unique,
+  created_at timestamptz not null default now()
+);
+create table if not exists social_manual (
+  id serial primary key,
+  network text not null default 'linkedin',
+  day date not null,
+  label text not null default '',
+  url text not null default '',
+  reach int not null default 0,
+  likes int not null default 0,
+  comments int not null default 0,
+  shares int not null default 0,
+  created_at timestamptz not null default now()
+);
 create table if not exists social_snapshots (
   account_id int not null,
   day date not null,

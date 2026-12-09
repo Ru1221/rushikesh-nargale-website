@@ -27,6 +27,18 @@ function metric(j: any, name: string): number | null {
   return typeof v === "number" ? v : null;
 }
 
+async function fbDaily(id: string, token: string): Promise<{ day: string; reach: number }[]> {
+  const until = Math.floor(Date.now() / 1000);
+  for (const m of ["page_media_view", "page_impressions_unique", "page_post_engagements"]) {
+    try {
+      const ins = await get(`${id}/insights`, { metric: m, period: "day", since: String(until - 29 * 86400), until: String(until), access_token: token });
+      const vals = (ins.data?.[0]?.values || []).map((v: any) => ({ day: String(v.end_time).slice(0, 10), reach: Number(v.value) || 0 }));
+      if (vals.length) return vals;
+    } catch {}
+  }
+  return [];
+}
+
 async function facebook(id: string, token: string, notes: string[]): Promise<PostStat[]> {
   const j = await get(`${id}/posts`, {
     fields: "id,message,created_time,permalink_url,full_picture,shares,reactions.summary(true).limit(0),comments.summary(true).limit(0)",
@@ -108,7 +120,7 @@ export async function insightsFor(accountId: number, force = false): Promise<Ins
   if (t.network === "linkedin") return { posts: [], notes: ["LinkedIn does not share post numbers with this kind of app. Posts made here are listed under Calendar and posts."], daily: [] };
   let v: Insights;
   try {
-    if (t.network === "facebook") v = { posts: await facebook(t.externalId, t.token, notes), notes, daily: [] };
+    if (t.network === "facebook") v = { posts: await facebook(t.externalId, t.token, notes), notes, daily: await fbDaily(t.externalId, t.token) };
     else { const r = await instagram(t.externalId, t.token, notes); v = { posts: r.posts, notes, daily: r.daily }; }
   } catch (e) {
     return { posts: [], notes: [`Could not read the numbers: ${(e as Error).message}`], daily: [] };
@@ -117,4 +129,24 @@ export async function insightsFor(accountId: number, force = false): Promise<Ins
   rank(v.posts);
   cache.set(String(accountId), { at: Date.now(), v });
   return v;
+}
+
+/** Which hours of the day (Indian time) and weekdays brought the most reach or engagement. */
+export function bestTimes(posts: PostStat[]) {
+  const hour = new Map<number, { sum: number; n: number }>();
+  const dow = new Map<number, { sum: number; n: number }>();
+  for (const p of posts) {
+    const d = new Date(new Date(p.when).getTime() + 5.5 * 3600_000);
+    const h = d.getUTCHours(), w = d.getUTCDay();
+    for (const [m, k] of [[hour, h], [dow, w]] as const) { const c = m.get(k) || { sum: 0, n: 0 }; c.sum += p.score; c.n++; m.set(k, c); }
+  }
+  const rank = (m: Map<number, { sum: number; n: number }>) => [...m.entries()].map(([k, v]) => ({ key: k, avg: Math.round(v.sum / v.n), n: v.n })).sort((a, b) => b.avg - a.avg);
+  return { hours: rank(hour), days: rank(dow) };
+}
+
+/** Hashtags in the captions, with the average score of the posts that used them. */
+export function hashtagStats(posts: PostStat[]) {
+  const m = new Map<string, { sum: number; n: number }>();
+  for (const p of posts) for (const t of new Set((p.text.match(/#[\p{L}\p{N}_]+/gu) || []).map((x) => x.toLowerCase()))) { const c = m.get(t) || { sum: 0, n: 0 }; c.sum += p.score; c.n++; m.set(t, c); }
+  return [...m.entries()].map(([tag, v]) => ({ tag, avg: Math.round(v.sum / v.n), n: v.n })).sort((a, b) => b.avg - a.avg).slice(0, 8);
 }

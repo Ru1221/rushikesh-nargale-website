@@ -4,9 +4,9 @@ import { usePathname } from "next/navigation";
 import Icon from "./Icon";
 
 const GROUPS: [string, [string, string, string][]][] = [
-  ["Main", [["/social", "home", "Overview"], ["/social/leads", "users", "Leads and CRM"], ["/social/analytics", "chart", "Analytics"]]],
-  ["Content", [["/social/compose", "edit", "New post"], ["/social/reels", "film", "Reels and posts"], ["/social/posts", "calendar", "Calendar"], ["/social/ideas", "spark", "AI ideas"]]],
-  ["Setup", [["/social/accounts", "link", "Accounts"]]],
+  ["Main", [["/social", "home", "Overview"], ["/social/leads", "users", "Leads and CRM"], ["/social/analytics", "chart", "Analytics"], ["/social/linkedin", "chart", "LinkedIn performance"]]],
+  ["Content", [["/social/compose", "edit", "New post"], ["/social/reels", "film", "Reels and posts"], ["/social/scheduler", "calendar", "Scheduler"], ["/social/research", "search", "Research"], ["/social/ideas", "spark", "AI ideas"], ["/social/posts", "film", "Post history"]]],
+  ["Setup", [["/social/company", "building", "My company"], ["/social/accounts", "link", "Accounts"]]],
 ];
 
 /** Menu of the separate Social panel. */

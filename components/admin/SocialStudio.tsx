@@ -6,13 +6,13 @@ import { cardPath } from "@/lib/social/card";
 
 const NAMES: Record<string, string> = { linkedin: "LinkedIn", facebook: "Facebook", instagram: "Instagram" };
 
-export default function SocialStudio({ accounts, back = "/admin/social", initialText = "" }: { accounts: { id: number; provider: string; name: string }[]; back?: string; initialText?: string }) {
+export default function SocialStudio({ accounts, back = "/admin/social", initialText = "", initialWhen = "" }: { accounts: { id: number; provider: string; name: string }[]; back?: string; initialText?: string; initialWhen?: string }) {
   const [body, setBody] = useState(initialText);
   const [topic, setTopic] = useState("");
   const [lang, setLang] = useState("English");
   const [net, setNet] = useState("LinkedIn");
   const [busy, start] = useTransition();
-  const [mode, setMode] = useState<"now" | "schedule">("now");
+  const [mode, setMode] = useState<"now" | "schedule">(initialWhen ? "schedule" : "now");
 
   const draft = () => start(async () => setBody(await aiDraft(topic, net, lang)));
 
@@ -56,7 +56,7 @@ export default function SocialStudio({ accounts, back = "/admin/social", initial
       <fieldset className="flex flex-wrap items-end gap-4">
         <label className="flex items-center gap-2 text-sm"><input type="radio" name="mode" value="now" checked={mode === "now"} onChange={() => setMode("now")} />Publish now</label>
         <label className="flex items-center gap-2 text-sm"><input type="radio" name="mode" value="schedule" checked={mode === "schedule"} onChange={() => setMode("schedule")} />Schedule (Indian time)</label>
-        {mode === "schedule" && <input type="datetime-local" name="when" className="input !w-auto" required />}
+        {mode === "schedule" && <input type="datetime-local" name="when" className="input !w-auto" defaultValue={initialWhen} required />}
       </fieldset>
       <button className="btn btn-primary" disabled={!accounts.length}>{mode === "now" ? "Publish now" : "Schedule post"}</button>
     </form>

@@ -13,7 +13,7 @@ export default async function Compose(props: { searchParams: Promise<Record<stri
     <div className="max-w-4xl space-y-6">
       <div><h1>New post</h1><p className="sp-sub !mb-0">Write once and publish to LinkedIn, Facebook and Instagram together, now or at a time you choose.</p></div>
       {sp.error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{sp.error.replace(/-/g, " ")}</p>}
-      <SocialStudio accounts={accs.map((a) => ({ id: a.id, provider: a.provider, name: a.name }))} back="/social" initialText={String(sp.text || "").slice(0, 3000)} />
+      <SocialStudio accounts={accs.map((a) => ({ id: a.id, provider: a.provider, name: a.name }))} back="/social" initialText={String(sp.text || "").slice(0, 3000)} initialWhen={/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(sp.when || "") ? sp.when : ""} />
     </div>
   );
 }
