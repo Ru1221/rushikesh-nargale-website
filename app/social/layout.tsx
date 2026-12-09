@@ -7,9 +7,8 @@ import SocialNav from "@/components/social/SocialNav";
 import Icon from "@/components/social/Icon";
 import { settings } from "@/lib/content";
 
-export const metadata = { title: { default: "Growth panel", template: "%s | Growth panel" }, robots: { index: false, follow: false } };
+export const metadata = { title: { default: "Social Media", template: "%s | RushiTech.AI" }, robots: { index: false, follow: false } };
 
-/** A separate panel for social media and leads. Menu on the left, the demo apps' look. */
 export default async function SocialLayout({ children }: { children: React.ReactNode }) {
   const email = await requireAdmin();
   const s = await settings();
@@ -17,11 +16,11 @@ export default async function SocialLayout({ children }: { children: React.React
     <div className="sp">
       <div className="sp-shell">
         <aside className="sp-side">
-          <div className="sp-brand">
-            {s.general.logo && <img src={s.general.logo} alt="RushiTech.AI" />}
-            <span className="sp-chip">Growth panel</span>
-          </div>
-          <nav aria-label="Growth panel" className="sp-nav"><SocialNav /></nav>
+          <Link href="/social" className="sp-brand">
+            <span className="sp-brand-icon">{s.general.logo ? <img src={s.general.logo} alt="" /> : <Icon name="spark" size={20} />}</span>
+            <span><strong>RushiTech.AI</strong><small>Social Media</small></span>
+          </Link>
+          <SocialNav />
           <div className="sp-foot">
             <div className="sp-user">
               <span className="sp-avatar">RN</span>
